@@ -1,0 +1,170 @@
+﻿/*
+ * dark-mode.css — aplicado em todas as páginas quando html.dark-mode está activo
+ * shared-settings.js adiciona a classe automaticamente a partir do localStorage
+ */
+
+/* ── Suprimir transições durante o carregamento inicial ─────────── */
+html.preloading * {
+  transition: none !important;
+}
+
+/* ── Base ───────────────────────────────────────────────────────── */
+html.dark-mode,
+html.dark-mode body {
+  background: #0f172a !important;
+  color: #f1f5f9 !important;
+}
+
+/* ── Sidebar ────────────────────────────────────────────────────── */
+html.dark-mode .sidebar-menu,
+html.dark-mode #sidebarMenu {
+  background: #1e293b !important;
+  border-right-color: #334155 !important;
+}
+
+html.dark-mode .menu-header {
+  background: #1e293b !important;
+  border-bottom-color: #334155 !important;
+}
+
+html.dark-mode .logo-text h3 { color: #f1f5f9 !important; }
+html.dark-mode .logo-text p  { color: #94a3b8 !important; }
+
+html.dark-mode .nav-links a           { color: #cbd5e1 !important; }
+html.dark-mode .nav-links a:hover     { background: #1e3a5f !important; color: #93c5fd !important; }
+html.dark-mode .nav-links a.active    { color: #fff !important; }
+html.dark-mode .nav-links a.logout    { color: #f87171 !important; border-top-color: #334155 !important; }
+html.dark-mode .nav-links a.logout:hover { background: #3b1414 !important; }
+
+/* ── Botão toggle menu ──────────────────────────────────────────── */
+html.dark-mode .menu-toggle-btn,
+html.dark-mode .menu-toggle-btn:hover { background: #1e293b !important; border-color: #334155 !important; }
+html.dark-mode .menu-toggle-btn svg   { stroke: #94a3b8; }
+
+/* ── Top bar ────────────────────────────────────────────────────── */
+html.dark-mode .top-bar            { background: #1e293b !important; border-bottom-color: #334155 !important; }
+html.dark-mode .user-area          { background: #0f172a !important; }
+html.dark-mode .user-profile       { border-left-color: #475569 !important; }
+html.dark-mode .time               { color: #f1f5f9 !important; }
+html.dark-mode .date               { color: #94a3b8 !important; }
+html.dark-mode .user-name          { color: #f1f5f9 !important; }
+html.dark-mode .user-role          { color: #94a3b8 !important; }
+
+/* ── Cards e Painéis (todos os nomes encontrados nas páginas) ───── */
+html.dark-mode .checkout-panel,
+html.dark-mode .summary-panel,
+html.dark-mode .sale-form,
+html.dark-mode .catalog-panel,
+html.dark-mode .products-panel,
+html.dark-mode .table-container,
+html.dark-mode .history-panel,
+html.dark-mode .report-panel,
+html.dark-mode .receipt-panel,
+html.dark-mode .stats-grid,
+html.dark-mode .stat-card,
+html.dark-mode .card,
+html.dark-mode .chart-card,
+html.dark-mode .ranking-card,
+html.dark-mode .ranking-row,
+html.dark-mode .charts-row,
+html.dark-mode .cards-grid,
+html.dark-mode .main-dashboard,
+html.dark-mode .filtro-periodo,
+html.dark-mode .modal-content,
+html.dark-mode .system-footer {
+  background: #1e293b !important;
+  border-color: #334155 !important;
+}
+
+/* ── Botões outline / icon (Inventário) ─────────────────────────── */
+html.dark-mode .icon-btn {
+  background: #0f172a !important;
+  border-color: #475569 !important;
+  color: #cbd5e1 !important;
+}
+html.dark-mode .icon-btn:hover    { background: #273549 !important; }
+html.dark-mode .btn-secondary     { background: #334155 !important; border-color: #475569 !important; color: #cbd5e1 !important; }
+html.dark-mode .btn-secondary:hover { background: #3d5068 !important; }
+
+/* ── Ranking posições (Relatório) ───────────────────────────────── */
+html.dark-mode .pos1,
+html.dark-mode .pos2,
+html.dark-mode .pos3 { background: #1e293b !important; border-color: #334155 !important; }
+
+/* ── Cabeçalhos e zonas internas de painéis ─────────────────────── */
+html.dark-mode .sale-header,
+html.dark-mode .catalog-header,
+html.dark-mode .section-header,
+html.dark-mode .panel-header,
+html.dark-mode .card-header,
+html.dark-mode .chart-header,
+html.dark-mode .ranking-header,
+html.dark-mode .table-header,
+html.dark-mode .filter-bar {
+  background: #0f172a !important;
+  border-color: #334155 !important;
+  color: #f1f5f9 !important;
+}
+
+/* ── Paginação ──────────────────────────────────────────────────── */
+html.dark-mode .pagination         { background: #1e293b !important; border-top-color: #334155 !important; }
+html.dark-mode .pagination button  { background: #0f172a !important; border-color: #334155 !important; color: #cbd5e1 !important; }
+html.dark-mode .pagination button:hover { background: #273549 !important; }
+
+/* ── Botões de período (Relatório) ──────────────────────────────── */
+html.dark-mode .periodo-btn        { background: #0f172a !important; border-color: #334155 !important; color: #cbd5e1 !important; }
+html.dark-mode .periodo-btn.active { color: #fff !important; }
+
+/* ── Texto geral ────────────────────────────────────────────────── */
+html.dark-mode h1,
+html.dark-mode h2,
+html.dark-mode h3,
+html.dark-mode h4,
+html.dark-mode label,
+html.dark-mode .section-title,
+html.dark-mode .product-name,
+html.dark-mode .item-name         { color: #f1f5f9 !important; }
+
+html.dark-mode .text-muted,
+html.dark-mode .product-code,
+html.dark-mode .item-code,
+html.dark-mode .product-category  { color: #94a3b8 !important; }
+
+/* ── Inputs / Selects / Textareas ───────────────────────────────── */
+html.dark-mode input:not([type="checkbox"]):not([type="radio"]),
+html.dark-mode select,
+html.dark-mode textarea {
+  background: #0f172a !important;
+  border-color: #475569 !important;
+  color: #f1f5f9 !important;
+}
+html.dark-mode input::placeholder,
+html.dark-mode textarea::placeholder { color: #64748b !important; }
+html.dark-mode input:focus,
+html.dark-mode select:focus,
+html.dark-mode textarea:focus {
+  border-color: #3b82f6 !important;
+  box-shadow: 0 0 0 3px rgba(59,130,246,0.2) !important;
+}
+html.dark-mode select option { background: #1e293b; color: #f1f5f9; }
+
+/* ── Tabelas ────────────────────────────────────────────────────── */
+html.dark-mode table           { background: #1e293b !important; }
+html.dark-mode thead tr        { background: #0f172a !important; }
+html.dark-mode th              { color: #94a3b8 !important; border-color: #334155 !important; background: #0f172a !important; }
+html.dark-mode td              { color: #cbd5e1 !important; border-color: #334155 !important; }
+html.dark-mode tbody tr:hover  { background: #273549 !important; }
+
+/* ── Badges de estado ───────────────────────────────────────────── */
+html.dark-mode .badge-success  { background: #064e3b !important; color: #6ee7b7 !important; }
+html.dark-mode .badge-danger   { background: #450a0a !important; color: #fca5a5 !important; }
+html.dark-mode .badge-warning  { background: #451a03 !important; color: #fcd34d !important; }
+html.dark-mode .badge-info     { background: #0c2a4a !important; color: #93c5fd !important; }
+
+/* ── Rodapé ─────────────────────────────────────────────────────── */
+html.dark-mode .system-footer  { border-top-color: #334155 !important; color: #64748b !important; }
+
+/* ── Scrollbar ──────────────────────────────────────────────────── */
+html.dark-mode ::-webkit-scrollbar       { background: #0f172a; }
+html.dark-mode ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+

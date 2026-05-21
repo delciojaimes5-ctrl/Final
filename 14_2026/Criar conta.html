@@ -1,0 +1,631 @@
+﻿<!doctype html>
+<html lang="pt">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Criar Conta — MAKANDA POS</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-family: "Segoe UI", Arial, sans-serif;
+        background: #f4fbff;
+        padding: 20px;
+      }
+
+      .card {
+        width: 480px;
+        max-width: 100%;
+        background: white;
+        padding: 35px;
+        border-radius: 16px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+      }
+
+      .step-indicator {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 30px;
+        position: relative;
+      }
+
+      .step-indicator::before {
+        content: "";
+        position: absolute;
+        top: 15px;
+        left: 10%;
+        right: 10%;
+        height: 2px;
+        background: #e0e0e0;
+        z-index: 1;
+      }
+
+      .step {
+        text-align: center;
+        z-index: 2;
+        background: white;
+        padding: 0 10px;
+      }
+
+      .step .circle {
+        width: 32px;
+        height: 32px;
+        background: #e0e0e0;
+        border-radius: 50%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        color: #999;
+        margin-bottom: 8px;
+      }
+
+      .step.active .circle {
+        background: #0d6efd;
+        color: white;
+      }
+
+      .step.completed .circle {
+        background: #28a745;
+        color: white;
+      }
+
+      .step .label {
+        font-size: 11px;
+        color: #666;
+      }
+
+      .step.active .label {
+        color: #0d6efd;
+        font-weight: bold;
+      }
+
+      h2 {
+        color: #333;
+        margin-bottom: 5px;
+        font-size: 22px;
+      }
+
+      .subtitle {
+        color: #666;
+        font-size: 13px;
+        margin-bottom: 25px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid #e0e0e0;
+      }
+
+      .form-group {
+        margin-bottom: 18px;
+      }
+
+      .form-group label {
+        display: block;
+        margin-bottom: 6px;
+        color: #555;
+        font-weight: 600;
+        font-size: 13px;
+      }
+
+      .form-group input,
+      .form-group select {
+        width: 100%;
+        padding: 12px 14px;
+        border: 1px solid #ddd;
+        border-radius: 10px;
+        font-size: 14px;
+        transition: all 0.3s;
+      }
+
+      .form-group input:focus,
+      .form-group select:focus {
+        outline: none;
+        border-color: #0d6efd;
+        box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.1);
+      }
+
+      .form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 15px;
+      }
+
+      button {
+        width: 100%;
+        padding: 12px;
+        border: none;
+        border-radius: 10px;
+        background: #0d6efd;
+        color: white;
+        font-weight: bold;
+        cursor: pointer;
+        font-size: 15px;
+        transition: all 0.3s;
+      }
+
+      button:hover {
+        background: #0b5ed7;
+        transform: translateY(-1px);
+      }
+
+      button:disabled {
+        background: #aaa;
+        cursor: not-allowed;
+        transform: none;
+      }
+
+      .btn-secundario {
+        background: white;
+        border: 2px solid #0d6efd;
+        color: #0d6efd;
+        margin-top: 10px;
+      }
+
+      .btn-secundario:hover {
+        background: #e8f0fe;
+        transform: none;
+      }
+
+      .link-acao {
+        display: block;
+        text-align: center;
+        margin-top: 15px;
+        font-size: 13px;
+        color: #0d6efd;
+        cursor: pointer;
+        text-decoration: none;
+      }
+
+      .link-acao:hover {
+        text-decoration: underline;
+      }
+
+      .erro {
+        color: #dc3545;
+        font-size: 12px;
+        margin-top: 5px;
+      }
+
+      .sucesso {
+        color: #28a745;
+        font-size: 13px;
+        margin-top: 10px;
+        padding: 10px;
+        background: #d4edda;
+        border-radius: 8px;
+        text-align: center;
+      }
+
+      .info {
+        color: #0c5460;
+        background: #d1ecf1;
+        font-size: 12px;
+        padding: 10px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+      }
+
+
+      #painelUsuario,
+      #painelEmpresa,
+      #painelPergunta,
+      #painelSucesso {
+        display: none;
+      }
+
+      #painelUsuario {
+        display: block;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <!-- Indicador de Passos -->
+      <div class="step-indicator">
+        <div class="step" id="step1">
+          <div class="circle">1</div>
+          <div class="label">Dados de Acesso</div>
+        </div>
+        <div class="step" id="step2">
+          <div class="circle">2</div>
+          <div class="label">Dados da Empresa</div>
+        </div>
+        <div class="step" id="step3">
+          <div class="circle">3</div>
+          <div class="label">Segurança</div>
+        </div>
+      </div>
+
+      <!-- Painel 1: Dados do Usuário -->
+      <div id="painelUsuario">
+        <h2>Criar Conta</h2>
+        <p class="subtitle">Informe seus dados de acesso</p>
+
+        <div class="form-group">
+          <label>Nome de Utilizador</label>
+          <input
+            type="text"
+            id="regUser"
+            placeholder="Ex: joao_silva"
+            autocomplete="off"
+          />
+        </div>
+
+        <div class="form-group">
+          <label>Email</label>
+          <input
+            type="email"
+            id="regEmail"
+            placeholder="seu@email.com"
+            autocomplete="off"
+          />
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Senha</label>
+            <input
+              type="password"
+              id="regPass"
+              placeholder="Mínimo 6 caracteres" autocomplete="new-password"/>
+          </div>
+          <div class="form-group">
+            <label>Confirmar Senha</label>
+            <input
+              type="password"
+              id="regPassConfirm"
+              placeholder="Confirme a senha" autocomplete="new-password"/>
+          </div>
+        </div>
+
+        <p class="erro" id="erroUser"></p>
+
+        <button onclick="proximoPasso()">Próximo</button>
+        <span class="link-acao" onclick="voltarLogin()">← Voltar ao login</span>
+      </div>
+
+      <!-- Painel 2: Dados da Empresa -->
+      <div id="painelEmpresa">
+        <h2>Dados da Empresa</h2>
+        <p class="subtitle">Informe os dados da sua empresa</p>
+
+        <div class="form-group">
+          <label>Nome da Empresa</label>
+          <input type="text" id="empresaNome" placeholder="Nome da empresa" autocomplete="off"/>
+        </div>
+
+        <div class="form-group">
+          <label>Email Corporativo</label>
+          <input
+            type="email"
+            id="empresaEmail"
+            placeholder="contato@empresa.com"
+           autocomplete="off" />
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Telefone</label>
+            <input
+              type="tel"
+              id="empresaTelefone"
+              placeholder="+244 900 000 000"
+             autocomplete="off" />
+          </div>
+          <div class="form-group">
+            <label>NIF</label>
+            <input
+              type="text"
+              id="empresaNif"
+              placeholder="Número de Identificação Fiscal"
+             autocomplete="off" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Endereço</label>
+          <input
+            type="text"
+            id="empresaEndereco"
+            placeholder="Endereço completo"
+           autocomplete="off" />
+        </div>
+
+        <p class="erro" id="erroEmpresa"></p>
+
+        <button
+          onclick="voltarPasso1()"
+          class="btn-secundario"
+          style="margin-bottom: 10px"
+        >
+          ← Voltar
+        </button>
+        <button onclick="proximoPasso2()">Próximo</button>
+      </div>
+
+      <!-- Painel 3: Pergunta Secreta -->
+      <div id="painelPergunta">
+        <h2>Pergunta de Segurança</h2>
+        <p class="subtitle">Escolha uma pergunta e defina a resposta</p>
+
+        <div class="info">
+          Esta pergunta será usada para recuperar sua senha caso a esqueça.
+        </div>
+
+        <div class="form-group">
+          <label>Pergunta Secreta</label>
+          <select id="perguntaSelecionada">
+            <option value="">Selecione uma pergunta</option>
+            <option value="Qual é o nome do seu primeiro animal de estimação?">
+              Qual é o nome do seu primeiro animal de estimação?
+            </option>
+            <option value="Qual é o nome da sua cidade natal?">
+              Qual é o nome da sua cidade natal?
+            </option>
+            <option value="Qual é o nome do seu professor favorito?">
+              Qual é o nome do seu professor favorito?
+            </option>
+            <option value="Qual é a marca do seu primeiro carro?">
+              Qual é a marca do seu primeiro carro?
+            </option>
+            <option value="Qual é o nome da sua mãe?">
+              Qual é o nome da sua mãe?
+            </option>
+            <option value="Qual é o nome do seu pai?">
+              Qual é o nome do seu pai?
+            </option>
+            <option value="Qual é o seu livro favorito?">
+              Qual é o seu livro favorito?
+            </option>
+            <option value="Qual é o nome da sua primeira escola?">
+              Qual é o nome da sua primeira escola?
+            </option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Sua Resposta</label>
+          <input
+            type="text"
+            id="respostaSecreta"
+            placeholder="Digite sua resposta"
+           autocomplete="off" />
+        </div>
+
+        <p class="erro" id="erroPergunta"></p>
+
+        <button
+          onclick="voltarPasso2()"
+          class="btn-secundario"
+          style="margin-bottom: 10px"
+        >
+          ← Voltar
+        </button>
+        <button onclick="finalizarRegisto()">Finalizar Registo</button>
+      </div>
+
+      <!-- Painel 4: Sucesso -->
+      <div id="painelSucesso">
+        <h2>Conta Criada!</h2>
+        <div class="sucesso" id="sucessoMsg">Conta criada com sucesso!</div>
+        <p class="info">Agora você pode fazer login no sistema.</p>
+        <button onclick="irParaLogin()">Ir para o Login</button>
+      </div>
+    </div>
+
+    <script>
+      // Limpar todos os campos ao carregar (impede restauro pelo browser)
+      window.addEventListener('load', function () {
+        document.querySelectorAll('input, select, textarea').forEach(function (el) {
+          if (el.type === 'checkbox' || el.type === 'radio') return;
+          if (el.tagName === 'SELECT') { el.selectedIndex = 0; return; }
+          el.value = '';
+        });
+      });
+      let dadosTemp = {};
+
+      // Controlo de passos
+      function atualizarSteps(step) {
+        for (let i = 1; i <= 3; i++) {
+          const stepDiv = document.getElementById(`step${i}`);
+          stepDiv.classList.remove("active", "completed");
+          if (i < step) stepDiv.classList.add("completed");
+          if (i === step) stepDiv.classList.add("active");
+        }
+      }
+
+      function mostrarPainel(painel) {
+        document.getElementById("painelUsuario").style.display = "none";
+        document.getElementById("painelEmpresa").style.display = "none";
+        document.getElementById("painelPergunta").style.display = "none";
+        document.getElementById("painelSucesso").style.display = "none";
+        document.getElementById(painel).style.display = "block";
+      }
+
+      // Validação Passo 1
+      function proximoPasso() {
+        const user = document.getElementById("regUser").value.trim();
+        const email = document.getElementById("regEmail").value.trim();
+        const pass = document.getElementById("regPass").value;
+        const passConfirm = document.getElementById("regPassConfirm").value;
+        const erroEl = document.getElementById("erroUser");
+
+        erroEl.innerText = "";
+
+        if (!user) {
+          erroEl.innerText = "Digite um nome de utilizador";
+          return;
+        }
+        if (user.length < 3) {
+          erroEl.innerText = "Utilizador com mínimo 3 caracteres";
+          return;
+        }
+        if (!email) {
+          erroEl.innerText = "Digite um email válido";
+          return;
+        }
+        if (!email.includes("@")) {
+          erroEl.innerText = "Email inválido";
+          return;
+        }
+        if (!pass) {
+          erroEl.innerText = "Digite uma senha";
+          return;
+        }
+        if (pass.length < 6) {
+          erroEl.innerText = "Senha com mínimo 6 caracteres";
+          return;
+        }
+        if (pass !== passConfirm) {
+          erroEl.innerText = "As senhas não coincidem";
+          return;
+        }
+
+        dadosTemp.user = user;
+        dadosTemp.email = email;
+        dadosTemp.pass = pass;
+
+        atualizarSteps(2);
+        mostrarPainel("painelEmpresa");
+      }
+
+      function voltarPasso1() {
+        atualizarSteps(1);
+        mostrarPainel("painelUsuario");
+      }
+
+      // Validação Passo 2
+      function proximoPasso2() {
+        const empresaNome = document.getElementById("empresaNome").value.trim();
+        const empresaEmail = document
+          .getElementById("empresaEmail")
+          .value.trim();
+        const empresaTelefone = document
+          .getElementById("empresaTelefone")
+          .value.trim();
+        const empresaNif = document.getElementById("empresaNif").value.trim();
+        const empresaEndereco = document
+          .getElementById("empresaEndereco")
+          .value.trim();
+        const erroEl = document.getElementById("erroEmpresa");
+
+        erroEl.innerText = "";
+
+        if (!empresaNome) {
+          erroEl.innerText = "Digite o nome da empresa";
+          return;
+        }
+        if (!empresaEmail) {
+          erroEl.innerText = "Digite o email corporativo";
+          return;
+        }
+        if (!empresaEmail.includes("@")) {
+          erroEl.innerText = "Email corporativo inválido";
+          return;
+        }
+        if (!empresaTelefone) {
+          erroEl.innerText = "Digite o telefone da empresa";
+          return;
+        }
+
+        dadosTemp.empresa = {
+          nome: empresaNome,
+          email: empresaEmail,
+          telefone: empresaTelefone,
+          nif: empresaNif,
+          endereco: empresaEndereco,
+        };
+
+        dadosTemp.logotipo = null;
+        finalizarPasso2();
+      }
+
+      function finalizarPasso2() {
+        atualizarSteps(3);
+        mostrarPainel("painelPergunta");
+      }
+
+      function voltarPasso2() {
+        atualizarSteps(2);
+        mostrarPainel("painelEmpresa");
+      }
+
+      // Finalizar Registo
+      async function finalizarRegisto() {
+        const pergunta = document.getElementById("perguntaSelecionada").value;
+        const resposta = document
+          .getElementById("respostaSecreta")
+          .value.trim();
+        const erroEl = document.getElementById("erroPergunta");
+        const btn = event.target;
+
+        erroEl.innerText = "";
+
+        if (!pergunta) {
+          erroEl.innerText = "Selecione uma pergunta de segurança";
+          return;
+        }
+        if (!resposta) {
+          erroEl.innerText = "Digite a resposta para a pergunta";
+          return;
+        }
+
+        btn.disabled = true;
+        btn.innerText = "A criar conta...";
+
+        const dadosCompletos = {
+          user: dadosTemp.user,
+          email: dadosTemp.email,
+          pass: dadosTemp.pass,
+          pergunta_secreta: pergunta,
+          resposta_secreta: resposta.toLowerCase(),
+          empresa: dadosTemp.empresa,
+          logotipo: dadosTemp.logotipo,
+        };
+
+        try {
+          const response = await fetch("api/registrar_completo.php", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(dadosCompletos),
+          });
+
+          const data = await response.json();
+
+          if (data.ok) {
+            atualizarSteps(3);
+            mostrarPainel("painelSucesso");
+            document.getElementById("sucessoMsg").innerHTML =
+              "✅ Conta criada com sucesso!<br><small>Bem-vindo ao MAKANDA POS</small>";
+          } else {
+            erroEl.innerText = data.erro || "Erro ao criar conta";
+            btn.disabled = false;
+            btn.innerText = "Finalizar Registo";
+          }
+        } catch (error) {
+          erroEl.innerText = "Erro de ligação ao servidor";
+          console.error("Erro:", error);
+          btn.disabled = false;
+          btn.innerText = "Finalizar Registo";
+        }
+      }
+
+      // Navegação
+      function voltarLogin() {
+        window.location.href = "Login.htm";
+      }
+
+      function irParaLogin() {
+        window.location.href = "Login.htm";
+      }
+
+    </script>
+  </body>
+</html>

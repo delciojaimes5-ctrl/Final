@@ -1,0 +1,1087 @@
+﻿<!doctype html>
+<html lang="pt">
+  <head>
+    <meta charset="UTF-8" />
+<script>
+    (function(){
+      var h=document.documentElement;
+      if(localStorage.getItem('temaSistema')==='dark') h.classList.add('dark-mode');
+      h.classList.add('preloading');
+      document.addEventListener('DOMContentLoaded',function(){
+        requestAnimationFrame(function(){requestAnimationFrame(function(){h.classList.remove('preloading');});});
+      });
+    })();
+  </script>
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, user-scalable=no"
+    />
+    <title>POS Profissional - Makanda</title>
+    <script src="auth-guard.js"></script>
+    <script src="shared-settings.js"></script>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family:
+          "Segoe UI",
+          -apple-system,
+          Roboto,
+          Arial,
+          sans-serif;
+        background: #f0f2f5;
+        height: 100vh;
+        overflow: hidden;
+      }
+
+      /* Layout Principal */
+      .app-container {
+        display: flex;
+        height: 100vh;
+        position: relative;
+      }
+
+      /* Menu Lateral Profissional */
+      .sidebar-menu {
+        width: 260px;
+        background: white;
+        height: 100vh;
+        border-right: 1px solid #e9ecef;
+        position: fixed;
+        left: 0;
+        top: 0;
+        transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        z-index: 1000;
+        box-shadow: 2px 0 12px rgba(0, 0, 0, 0.03);
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+
+      .sidebar-menu.collapsed {
+        width: 72px;
+      }
+
+      .menu-header {
+        height: 64px;
+        padding: 0 20px;
+        border-bottom: 1px solid #e9ecef;
+        background: white;
+        display: flex;
+        align-items: center;
+        cursor: pointer;
+        flex-shrink: 0;
+      }
+
+      .sidebar-menu.collapsed .menu-header {
+        padding: 0;
+        justify-content: center;
+      }
+
+      .logo-area {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .sidebar-menu.collapsed .logo-area {
+        justify-content: center;
+        width: 100%;
+      }
+
+      .logo-image {
+        width: 38px;
+        height: 38px;
+        border-radius: 10px;
+        background: #0d6efd;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        flex-shrink: 0;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+      }
+
+      .logo-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        border-radius: inherit;
+      }
+
+      .logo-image span {
+        color: white;
+        font-weight: 700;
+        font-size: 0.95rem;
+      }
+
+      .logo-text h3 {
+        color: #1a1f36;
+        font-size: 0.95rem;
+        font-weight: 700;
+        white-space: nowrap;
+      }
+
+      .logo-text p {
+        font-size: 0.6rem;
+        color: #8ba0bc;
+        margin-top: 2px;
+        font-weight: 500;
+        white-space: nowrap;
+      }
+
+      .sidebar-menu.collapsed .logo-text {
+        display: none;
+      }
+
+      .nav-links {
+        flex: 1;
+        padding: 24px 16px;
+        overflow: hidden;
+      }
+
+      .sidebar-menu.collapsed .nav-links {
+        padding: 12px 4px;
+      }
+
+      .nav-links a {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 16px;
+        text-decoration: none;
+        color: #4a5b6e;
+        border-radius: 10px;
+        margin-bottom: 6px;
+        transition: all 0.2s;
+        font-weight: 500;
+        font-size: 14px;
+        white-space: nowrap;
+      }
+
+      .sidebar-menu.collapsed .nav-links a {
+        padding: 10px 0;
+        justify-content: center;
+        gap: 0;
+        font-size: 0;
+      }
+
+      .sidebar-menu.collapsed .nav-links a svg {
+        flex-shrink: 0;
+      }
+
+      .nav-links a:hover {
+        background: #e8f0fe;
+        color: #0d6efd;
+      }
+
+      .nav-links a.active {
+        background: #0d6efd;
+        color: white;
+      }
+
+      .nav-links a.logout {
+        margin-top: 40px;
+        border-top: 1px solid #edf2f7;
+        padding-top: 16px;
+        color: #dc3545;
+      }
+
+      .nav-links a.logout:hover {
+        background: #fef2f2;
+        color: #dc3545;
+      }
+
+      /* Conteúdo Principal */
+      .main-content {
+        flex: 1;
+        margin-left: 260px;
+        transition: margin-left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        display: flex;
+        flex-direction: column;
+        height: 100vh;
+        overflow: hidden;
+      }
+
+      .main-content.expanded {
+        margin-left: 72px;
+      }
+
+      /* Top Bar - Sem o logo MAKANDA */
+      .top-bar {
+        background: white;
+        padding: 0 32px;
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        border-bottom: 1px solid #e9ecef;
+        height: 64px;
+      }
+
+      /* Área do Usuário */
+      .user-area {
+        display: flex;
+        align-items: center;
+        gap: 24px;
+        background: #f8f9fa;
+        padding: 6px 20px;
+        border-radius: 40px;
+      }
+
+      .datetime-info {
+        text-align: right;
+      }
+
+      .time {
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: #212529;
+        font-family: "Courier New", monospace;
+      }
+
+      .date {
+        font-size: 0.65rem;
+        color: #6c757d;
+      }
+
+      .user-profile {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        border-left: 1px solid #dee2e6;
+        padding-left: 20px;
+      }
+
+      .avatar {
+        width: 40px;
+        height: 40px;
+        background-color: #0d6efd;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: 600;
+        font-size: 1rem;
+      }
+
+      .user-text {
+        line-height: 1.3;
+      }
+
+      .user-name {
+        font-weight: 700;
+        color: #212529;
+        font-size: 0.9rem;
+      }
+
+      .user-role {
+        font-size: 0.65rem;
+        color: #6c757d;
+      }
+
+      /* Dashboard Principal */
+      .main-dashboard {
+        display: flex;
+        flex: 1;
+        padding: 20px 24px;
+        gap: 24px;
+        overflow: hidden;
+      }
+
+      /* Painel de Checkout */
+      .checkout-panel {
+        flex: 1.2;
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
+        border: 1px solid #eef2f6;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+
+      /* Formulário */
+      .sale-form {
+        padding: 24px;
+        background: white;
+        border-bottom: 1px solid #edf2f7;
+      }
+
+      .form-grid {
+        display: flex;
+        gap: 16px;
+        flex-wrap: wrap;
+        align-items: flex-end;
+      }
+
+      .input-group {
+        flex: 1;
+        min-width: 140px;
+      }
+
+      .input-group label {
+        display: block;
+        font-size: 0.7rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        color: #5a6e85;
+        margin-bottom: 6px;
+        letter-spacing: 0.3px;
+      }
+
+      .input-group input,
+      .input-group select {
+        width: 100%;
+        padding: 12px 14px;
+        border: 1px solid #cfdfed;
+        border-radius: 12px;
+        font-size: 0.85rem;
+        background: white;
+        transition: all 0.2s;
+      }
+
+      .input-group input:focus,
+      .input-group select:focus {
+        border-color: #0d6efd;
+        box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.08);
+        outline: none;
+      }
+
+      /* Botões */
+      .action-buttons {
+        display: flex;
+        gap: 12px;
+        margin-top: 16px;
+      }
+
+      .btn {
+        padding: 10px 20px;
+        border-radius: 40px;
+        font-weight: 600;
+        font-size: 0.8rem;
+        border: none;
+        cursor: pointer;
+        transition: all 0.2s;
+      }
+
+      .btn-primary {
+        background: var(--primary-color, #0d6efd);
+        color: white;
+      }
+
+      .btn-primary:hover {
+        filter: brightness(.9);
+      }
+
+      .btn-success {
+        background: var(--primary-color, #0d6efd);
+        color: white;
+        border-color: var(--primary-color, #0d6efd);
+      }
+
+      .btn-success:hover {
+        filter: brightness(.9);
+        background: var(--primary-color, #0d6efd);
+        border-color: var(--primary-color, #0d6efd);
+      }
+
+      .btn-danger {
+        background: #dc3545;
+        color: white;
+        padding: 4px 12px;
+        font-size: 0.7rem;
+      }
+
+      /* Tabela do Carrinho */
+      .cart-table-container {
+        flex: 1;
+        overflow-y: auto;
+        padding: 0 24px 24px 24px;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+
+      th {
+        text-align: left;
+        padding: 12px 8px;
+        color: #5a6e85;
+        font-size: 0.7rem;
+        font-weight: 600;
+        border-bottom: 1px solid #edf2f7;
+      }
+
+      td {
+        padding: 14px 8px;
+        border-bottom: 1px solid #f1f4f9;
+        font-size: 0.85rem;
+      }
+
+      /* Painel de Resumo */
+      .summary-panel {
+        width: 320px;
+        background: white;
+        border-radius: 20px;
+        border: 1px solid #eef2f6;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+
+      .summary-header {
+        padding: 20px;
+        background: var(--primary-color, #0d6efd);
+        border-bottom: 1px solid transparent;
+        font-weight: 700;
+        color: #fff;
+        font-size: 0.9rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+
+      .totals-area {
+        padding: 24px;
+        flex: 1;
+      }
+
+      .total-row {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 16px;
+        font-size: 0.9rem;
+      }
+
+      .total-row.final {
+        margin-top: 16px;
+        padding-top: 16px;
+        border-top: 2px dashed #dee2e6;
+        font-weight: 800;
+        font-size: 1.2rem;
+        color: var(--primary-color, #0d6efd);
+      }
+
+      /* Footer */
+      .system-footer {
+        background: white;
+        border-top: 1px solid #e9ecef;
+        padding: 10px 32px;
+        font-size: 0.7rem;
+        color: #6c757d;
+        display: flex;
+        justify-content: space-between;
+      }
+
+      /* Responsivo */
+      @media (max-width: 800px) {
+        .main-dashboard {
+          flex-direction: column;
+        }
+        .summary-panel {
+          width: 100%;
+        }
+        .sidebar-menu {
+          width: 240px;
+        }
+        .sidebar-menu.collapsed {
+          width: 60px;
+        }
+        .main-content {
+          margin-left: 240px;
+        }
+        .main-content.expanded {
+          margin-left: 60px;
+        }
+      }
+    </style>
+      <link rel="stylesheet" href="dark-mode.css">
+  </head>
+  <body>
+    <div class="app-container">
+      <!-- Menu Lateral -->
+      <div class="sidebar-menu" id="sidebarMenu">
+        <div class="menu-header" onclick="toggleMenu()">
+          <div class="logo-area">
+            <div class="logo-image" id="menuLogo"><span>M</span></div>
+            <div class="logo-text">
+              <h3>MAKANDA</h3>
+              <p>Sistema de Gestao</p>
+            </div>
+          </div>
+        </div>
+        <div class="nav-links">
+          <a href="POS Venda.html" class="active"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 001.74 1.61H19a2 2 0 001.74-1.61L23 6H6"/></svg> Ponto de Venda</a>
+          <a href="Inventário.html"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg> Inventário</a>
+          <a href="Historico.html"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> Histórico</a>
+          <a href="Relatório.html"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/><line x1="2" y1="20" x2="22" y2="20"/></svg> Relatórios</a>
+          <a href="Definicoes.html"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg> Definições</a>
+          <a href="#" onclick="logout()" class="logout"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg> Sair do Sistema</a>
+        </div>
+      </div>
+
+      <!-- Conteúdo Principal -->
+      <div class="main-content" id="mainContent">
+        <!-- Top Bar - Sem MAKANDA (apenas usuário e horário) -->
+        <div class="top-bar">
+          <div class="user-area">
+            <div class="datetime-info">
+              <div class="time" id="liveTime">--:--:--</div>
+              <div class="date" id="liveDate">--/--/----</div>
+            </div>
+            <div class="user-profile">
+              <div class="avatar" id="userAvatar">U</div>
+              <div class="user-text">
+                <div class="user-name" id="displayUserName">Operador</div>
+                <div class="user-role">Vendas</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="main-dashboard">
+          <!-- Painel Esquerdo -->
+          <div class="checkout-panel">
+            <div class="sale-form">
+              <div class="form-grid">
+                <div class="input-group" style="flex: 1.5">
+                  <label>Cliente</label>
+                  <input
+                    type="text"
+                    id="cliente"
+                    placeholder="Nome do cliente"
+                    autocomplete="off"
+                  />
+                </div>
+                <div class="input-group">
+                  <label>Produto</label>
+                  <select id="produtoSelect"></select>
+                </div>
+                <div class="input-group">
+                  <label>Quantidade</label>
+                  <input type="number" id="quantidade" value="1" min="1" />
+                </div>
+                <div class="input-group">
+                  <label>Pagamento</label>
+                  <select id="pagamento">
+                    <option value="">Selecionar</option>
+                    <option value="Dinheiro">Dinheiro</option>
+                    <option value="TPA">TPA</option>
+                    <option value="Transferência">Transferência</option>
+                  </select>
+                </div>
+              </div>
+              <div class="action-buttons">
+                <button class="btn btn-primary" onclick="adicionarCarrinho()">
+                  Adicionar Item
+                </button>
+                <button class="btn btn-success" onclick="finalizarVenda()">
+                  Finalizar Venda
+                </button>
+              </div>
+            </div>
+            <div class="cart-table-container">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Produto</th>
+                    <th>Qtd</th>
+                    <th>Preço</th>
+                    <th>Subtotal</th>
+                    <th style="width: 50px"></th>
+                  </tr>
+                </thead>
+                <tbody id="corpoCarrinho">
+                  <tr>
+                    <td
+                      colspan="5"
+                      style="text-align: center; padding: 40px; color: #aaa"
+                    >
+                      Carrinho vazio
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Painel Direito -->
+          <div class="summary-panel">
+            <div class="summary-header">Resumo da Venda</div>
+            <div class="totals-area" id="resumoContainer">
+              <div class="total-row">
+                <span>Subtotal</span>
+                <span id="viewSubtotal">0.00 Kz</span>
+              </div>
+              <div class="total-row">
+                <span>IVA (14%)</span>
+                <span id="viewIva">0.00 Kz</span>
+              </div>
+              <div class="total-row final">
+                <span>Total a Pagar</span>
+                <span id="viewTotal">0.00 Kz</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="system-footer">
+          <span>© 2026 MAKANDA - Sistema de Gestão Integrado</span>
+          <span>+244 953 112 569 | makanda@pos.ao</span>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // ==================== CONFIGURAÇÕES ====================
+      let produtos = [];
+      let carrinho = [];
+      const IVA = 0.14;
+
+      // ==================== TOGGLE MENU ====================
+      function toggleMenu() {
+        const sidebar = document.getElementById("sidebarMenu");
+        const mainContent = document.getElementById("mainContent");
+        const collapsed = sidebar.classList.toggle("collapsed");
+        mainContent.classList.toggle("expanded", collapsed);
+        localStorage.setItem("menuCollapsed", collapsed);
+      }
+
+      function loadMenuState() {
+        if (localStorage.getItem("menuCollapsed") === "true") {
+          document.getElementById("sidebarMenu").classList.add("collapsed");
+          document.getElementById("mainContent").classList.add("expanded");
+        }
+      }
+
+      // ==================== RELÓGIO ====================
+      function atualizarRelogio() {
+        const now = new Date();
+        document.getElementById("liveTime").innerText =
+          now.toLocaleTimeString("pt-AO");
+        document.getElementById("liveDate").innerHTML = now.toLocaleDateString(
+          "pt-AO",
+          {
+            year: "numeric",
+            month: "long",
+            day: "numeric",
+          }
+        );
+      }
+      setInterval(atualizarRelogio, 1000);
+      atualizarRelogio();
+
+      // ==================== USUÁRIO ====================
+      function mostrarUtilizador(user) {
+        document.getElementById("displayUserName").innerText = user;
+        document.getElementById("userAvatar").innerText = user
+          .substring(0, 2)
+          .toUpperCase();
+      }
+
+      function carregarUsuario() {
+        // Tentar carregar do localStorage
+        try {
+          const stored = localStorage.getItem("user_data");
+          if (stored) {
+            const u = JSON.parse(stored);
+            const nome = u.user || u.username || u.nome || "Operador";
+            mostrarUtilizador(nome);
+            return;
+          }
+        } catch (e) {}
+
+        // Tentar carregar da sessão via API
+        fetch("api/session.php")
+          .then((r) => r.json())
+          .then((d) => {
+            if (d.ok && d.user) mostrarUtilizador(d.user);
+          })
+          .catch(() => mostrarUtilizador("Operador"));
+      }
+
+      // ==================== PRODUTOS ====================
+      function carregarProdutos() {
+        fetch("api/produtos.php")
+          .then((res) => res.json())
+          .then((data) => {
+            produtos = Array.isArray(data) ? data : [];
+            const select = document.getElementById("produtoSelect");
+            select.innerHTML = '<option value="">Selecione um produto</option>';
+            produtos.forEach((p) => {
+              select.innerHTML += `<option value="${p.id}">${p.nome} - ${p.preco} Kz (Stock: ${p.stock})</option>`;
+            });
+          })
+          .catch(() => {
+            console.error("Erro ao carregar produtos");
+            // Dados de exemplo para teste
+            produtos = [
+              { id: 1, nome: "Arroz 1kg", preco: 850, stock: 50, codigo: "PROD001" },
+              { id: 2, nome: "Óleo de Cozinha", preco: 1200, stock: 30, codigo: "PROD002" },
+              { id: 3, nome: "Sabão em Pó", preco: 450, stock: 15, codigo: "PROD003" },
+            ];
+            const select = document.getElementById("produtoSelect");
+            select.innerHTML = '<option value="">Selecione um produto</option>';
+            produtos.forEach((p) => {
+              select.innerHTML += `<option value="${p.id}">${p.nome} - ${p.preco} Kz (Stock: ${p.stock})</option>`;
+            });
+          });
+      }
+
+      // ==================== CARRINHO ====================
+      function adicionarCarrinho() {
+        const id = document.getElementById("produtoSelect").value;
+        const qtd = parseInt(document.getElementById("quantidade").value);
+
+        if (!id) {
+          alert("Selecione um produto");
+          return;
+        }
+
+        const produto = produtos.find((p) => p.id == id);
+        if (!produto) return;
+
+        if (qtd > produto.stock) {
+          alert(`Estoque insuficiente! Disponível: ${produto.stock}`);
+          return;
+        }
+
+        const existente = carrinho.find((i) => i.id === produto.id);
+        if (existente) {
+          if (existente.qtd + qtd > produto.stock) {
+            alert(`Limite de estoque excedido`);
+            return;
+          }
+          existente.qtd += qtd;
+        } else {
+          carrinho.push({
+            id: produto.id,
+            nome: produto.nome,
+            codigo: produto.codigo || "",
+            preco: parseFloat(produto.preco),
+            qtd: qtd,
+          });
+        }
+
+        renderCarrinho();
+        document.getElementById("quantidade").value = 1;
+        document.getElementById("produtoSelect").value = "";
+      }
+
+      function removerItem(index) {
+        if (confirm("Remover este produto do carrinho?")) {
+          carrinho.splice(index, 1);
+          renderCarrinho();
+        }
+      }
+
+      function renderCarrinho() {
+        const tbody = document.getElementById("corpoCarrinho");
+        let subtotal = 0;
+        tbody.innerHTML = "";
+
+        if (carrinho.length === 0) {
+          tbody.innerHTML =
+            '<tr><td colspan="5" style="text-align:center; padding:40px; color:#aaa;">Carrinho vazio</td>';
+          document.getElementById("viewSubtotal").innerText = "0.00 Kz";
+          document.getElementById("viewIva").innerText = "0.00 Kz";
+          document.getElementById("viewTotal").innerText = "0.00 Kz";
+          return;
+        }
+
+        carrinho.forEach((item, idx) => {
+          const totalItem = item.preco * item.qtd;
+          subtotal += totalItem;
+          tbody.innerHTML += `
+            <tr>
+              <td><strong>${item.nome}</strong></td>
+              <td>${item.qtd}</td>
+              <td>${item.preco.toFixed(2)} Kz</td>
+              <td>${totalItem.toFixed(2)} Kz</td>
+              <td><button class="btn btn-danger" onclick="removerItem(${idx})">Remover</button></td>
+            </tr>
+          `;
+        });
+
+        const valorIva = subtotal * IVA;
+        const totalFinal = subtotal + valorIva;
+
+        document.getElementById("viewSubtotal").innerText =
+          subtotal.toFixed(2) + " Kz";
+        document.getElementById("viewIva").innerText =
+          valorIva.toFixed(2) + " Kz";
+        document.getElementById("viewTotal").innerText =
+          totalFinal.toFixed(2) + " Kz";
+      }
+
+      // ==================== FATURA ====================
+      function imprimirFatura(
+        numeroFatura,
+        cliente,
+        itens,
+        subtotal,
+        iva,
+        total,
+        pagamento
+      ) {
+        const dataAtual = new Date().toLocaleString("pt-AO");
+        const _cor = window.corPrincipal || '#0d6efd';
+
+        let _empDados = {};
+        try { _empDados = JSON.parse(localStorage.getItem('empresa_data') || '{}'); } catch(e) {}
+        const _nomeEmp  = _empDados.nome     || document.getElementById("displayUserName").innerText;
+        const _telEmp   = _empDados.telefone || '';
+        const _emailEmp = _empDados.email    || '';
+        const _rodape   = [_telEmp, _emailEmp].filter(Boolean).join(' | ');
+        const nomeVendedor = document.getElementById("displayUserName").innerText;
+
+        // Ler configuração de fatura guardada nas Definições
+        let _cfg = {};
+        try { _cfg = JSON.parse(localStorage.getItem('configFatura') || '{}'); } catch(e) {}
+        const tamanho = _cfg.tamanho || 'a4';
+        const margem  = parseInt(_cfg.margem || '10', 10);
+
+        const win = window.open("");
+
+        if (tamanho === 'termica') {
+          // ── Térmica 80mm ────────────────────────────────────────────
+          let linhas = '';
+          itens.forEach(i => {
+            linhas += `
+              <div class="item">
+                <span class="item-nome">${i.nome}</span>
+                <span class="item-qtd">${i.qtd} x ${i.preco.toFixed(2)}</span>
+                <span class="item-total">${(i.preco * i.qtd).toFixed(2)} Kz</span>
+              </div>`;
+          });
+
+          win.document.write(`
+            <html><head>
+              <title>Recibo ${numeroFatura}</title>
+              <style>
+                * { box-sizing: border-box; }
+                body { font-family: 'Courier New', monospace; width: 302px; margin: 0 auto; padding: ${margem}mm; font-size: 12px; }
+                .center { text-align: center; }
+                .bold { font-weight: bold; }
+                .empresa { font-size: 15px; font-weight: bold; text-align: center; margin-bottom: 2px; }
+                .sep { border-top: 1px dashed #000; margin: 6px 0; }
+                .row { display: flex; justify-content: space-between; margin: 2px 0; }
+                .item { margin: 3px 0; }
+                .item-nome { display: block; font-weight: bold; }
+                .item-qtd  { display: block; padding-left: 8px; color: #444; }
+                .item-total{ display: block; text-align: right; font-weight: bold; }
+                .total-final { font-size: 16px; font-weight: bold; text-align: center; border-top: 2px solid #000; padding-top: 6px; margin-top: 6px; }
+                .footer { text-align: center; font-size: 10px; margin-top: 10px; }
+                @media print { @page { margin: 0; size: 80mm auto; } }
+              </style>
+            </head><body>
+              <div class="empresa">${_nomeEmp}</div>
+              ${_rodape ? `<div class="center" style="font-size:10px;">${_rodape}</div>` : ''}
+              <div class="sep"></div>
+              <div class="row"><span>Recibo Nº:</span><span><strong>FA${String(numeroFatura).padStart(4,'0')}</strong></span></div>
+              <div class="row"><span>Data:</span><span>${dataAtual}</span></div>
+              <div class="row"><span>Cliente:</span><span>${cliente}</span></div>
+              <div class="row"><span>Pagamento:</span><span>${pagamento}</span></div>
+              <div class="sep"></div>
+              ${linhas}
+              <div class="sep"></div>
+              <div class="row"><span>Subtotal:</span><span>${subtotal.toFixed(2)} Kz</span></div>
+              <div class="row"><span>IVA (14%):</span><span>${iva.toFixed(2)} Kz</span></div>
+              <div class="total-final">TOTAL: ${total.toFixed(2)} Kz</div>
+              <div class="footer">
+                <p>Vendedor: ${nomeVendedor}</p>
+                <p>Obrigado pela preferência!</p>
+              </div>
+              <script>window.print();<\/script>
+            </body></html>`);
+
+        } else {
+          // ── A4 / Carta / Média ──────────────────────────────────────
+          const larguras = { a4: '210mm', carta: '216mm', media: '148mm' };
+          const maxWidth = { a4: '800px', carta: '800px', media: '480px' };
+          const fontSize = tamanho === 'media' ? '13px' : '14px';
+
+          let linhasItens = '';
+          itens.forEach(i => {
+            linhasItens += `<tr>
+              <td>${i.nome}</td>
+              <td style="text-align:center">${i.qtd}</td>
+              <td style="text-align:right">${i.preco.toFixed(2)} Kz</td>
+              <td style="text-align:right">${(i.preco * i.qtd).toFixed(2)} Kz</td>
+            </tr>`;
+          });
+
+          win.document.write(`
+            <html><head>
+              <title>Fatura ${_nomeEmp} ${numeroFatura}</title>
+              <style>
+                * { box-sizing: border-box; }
+                body { font-family: 'Segoe UI', Arial, sans-serif; font-size: ${fontSize}; padding: ${margem}mm; max-width: ${maxWidth[tamanho] || '800px'}; margin: auto; color: #212529; }
+                .header { text-align:center; border-bottom: 2px solid ${_cor}; padding-bottom: 16px; margin-bottom: 24px; }
+                .header h1 { color:${_cor}; margin: 0 0 4px; font-size: 24px; font-weight: 700; }
+                .header p  { margin: 0; color: #6c757d; font-size: 12px; }
+                .info { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; background: #f8f9fa; padding: 12px 16px; border-radius: 8px; font-size: 13px; }
+                table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 13px; }
+                th, td { border: 1px solid #dee2e6; padding: 8px 10px; }
+                th { background: ${_cor}; color: #fff; font-weight: 600; }
+                tbody tr:nth-child(even) { background: #f8f9fa; }
+                .totais { width: 280px; margin-left: auto; margin-top: 16px; font-size: 13px; }
+                .totais .row { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid #e9ecef; }
+                .totais .total-final { display: flex; justify-content: space-between; padding: 10px 0; font-size: 1.2rem; font-weight: 800; color: ${_cor}; border-top: 2px solid ${_cor}; margin-top: 4px; }
+                .footer { margin-top: 32px; text-align: center; font-size: 11px; color: #6c757d; border-top: 1px solid #dee2e6; padding-top: 16px; }
+                @media print { @page { size: ${larguras[tamanho] || 'A4'} auto; margin: 0; } body { padding: ${margem}mm; } }
+              </style>
+            </head><body>
+              <div class="header">
+                <h1>${_nomeEmp}</h1>
+                <p>${_rodape || 'Sistema de Gestão'}</p>
+              </div>
+              <div class="info">
+                <span><strong>Fatura Nº:</strong> FA${String(numeroFatura).padStart(4,'0')}</span>
+                <span><strong>Data:</strong> ${dataAtual}</span>
+                <span><strong>Cliente:</strong> ${cliente}</span>
+              </div>
+              <div class="info" style="background:#e9ecef;">
+                <span><strong>Vendedor:</strong> ${nomeVendedor}</span>
+                <span><strong>Pagamento:</strong> ${pagamento}</span>
+              </div>
+              <table>
+                <thead><tr><th>Produto</th><th style="text-align:center">Qtd</th><th style="text-align:right">Preço</th><th style="text-align:right">Total</th></tr></thead>
+                <tbody>${linhasItens}</tbody>
+              </table>
+              <div class="totais">
+                <div class="row"><span>Subtotal</span><span>${subtotal.toFixed(2)} Kz</span></div>
+                <div class="row"><span>IVA (14%)</span><span>${iva.toFixed(2)} Kz</span></div>
+                <div class="total-final"><span>TOTAL</span><span>${total.toFixed(2)} Kz</span></div>
+              </div>
+              <div class="footer">
+                ${_rodape ? `<p>${_nomeEmp} &mdash; ${_rodape}</p>` : `<p>${_nomeEmp}</p>`}
+                <p>Obrigado pela preferência</p>
+              </div>
+              <script>window.print();<\/script>
+            </body></html>`);
+        }
+
+        win.document.close();
+      }
+
+      // ==================== FINALIZAR VENDA ====================
+      function finalizarVenda() {
+        if (carrinho.length === 0) {
+          alert("Adicione itens ao carrinho");
+          return;
+        }
+
+        const cliente = document.getElementById("cliente").value.trim();
+        const pagamento = document.getElementById("pagamento").value;
+
+        if (!cliente) {
+          alert("Informe o nome do cliente");
+          document.getElementById("cliente").focus();
+          return;
+        }
+
+        if (!pagamento) {
+          alert("Selecione a forma de pagamento");
+          return;
+        }
+
+        let subtotal = 0;
+        carrinho.forEach((i) => (subtotal += i.preco * i.qtd));
+        const ivaVal = parseFloat((subtotal * IVA).toFixed(2));
+        const totalVal = parseFloat((subtotal + ivaVal).toFixed(2));
+
+        const btn = document.querySelector(".btn-success");
+        const originalText = btn.innerText;
+        btn.disabled = true;
+        btn.innerText = "Processando...";
+
+        fetch("api/vendas.php", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            cliente: cliente,
+            pagamento: pagamento,
+            subtotal: subtotal,
+            iva: ivaVal,
+            total: totalVal,
+            itens: carrinho,
+          }),
+        })
+          .then((res) => res.json())
+          .then((data) => {
+            if (data.ok) {
+              const itensFatura = [...carrinho];
+              carrinho = [];
+              renderCarrinho();
+              carregarProdutos();
+              document.getElementById("cliente").value = "";
+              document.getElementById("pagamento").value = "";
+              imprimirFatura(
+                data.numero_fatura,
+                cliente,
+                itensFatura,
+                subtotal,
+                ivaVal,
+                totalVal,
+                pagamento
+              );
+            } else {
+              alert("Erro: " + (data.erro || "Falha no registro"));
+            }
+          })
+          .catch(() => alert("Erro na conexão com o servidor"))
+          .finally(() => {
+            btn.disabled = false;
+            btn.innerText = originalText;
+          });
+      }
+
+      // ==================== LOGOUT ====================
+      function logout() {
+        if (confirm("Deseja sair do sistema?")) {
+          if (typeof authGuard !== "undefined" && authGuard.logout) {
+            authGuard.logout();
+          } else {
+            localStorage.removeItem("user_data");
+            window.location.href = "login.html";
+          }
+        }
+      }
+
+      // ==================== LINKS DO MENU ====================
+      function configurarLinks() {
+        const paginas = [
+          "POS Venda.html",
+          "Inventario.html",
+          "Historico.html",
+          "Relatorios.html",
+          "Definicoes.html",
+        ];
+        paginas.forEach((url) => {
+          const link = document.querySelector(`.nav-links a[href="${url}"]`);
+          if (link) {
+            link.addEventListener("click", function (e) {
+              e.preventDefault();
+              window.location.href = url;
+            });
+          }
+        });
+      }
+
+      // ==================== INICIALIZAÇÃO ====================
+      document.addEventListener("DOMContentLoaded", function () {
+        loadMenuState();
+        configurarLinks();
+        carregarUsuario();
+        carregarProdutos();
+        renderCarrinho();
+      });
+    </script>
+  </body>
+</html>

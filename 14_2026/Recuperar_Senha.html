@@ -1,0 +1,369 @@
+﻿<!doctype html>
+<html lang="pt">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Recuperar Senha — MAKANDA POS</title>
+
+    <style>
+      body {
+        margin: 0;
+        height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-family: Arial;
+        background: #f4fbff;
+      }
+
+      .card {
+        width: 360px;
+        background: white;
+        padding: 30px;
+        border-radius: 10px;
+        box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+      }
+
+      input {
+        width: 100%;
+        padding: 12px;
+        margin: 10px 0;
+        border-radius: 8px;
+        border: 1px solid #ccc;
+        box-sizing: border-box;
+      }
+
+      button {
+        width: 100%;
+        padding: 12px;
+        border: none;
+        border-radius: 8px;
+        background: #0d6efd;
+        color: white;
+        font-weight: bold;
+        cursor: pointer;
+      }
+
+      button:disabled {
+        background: #aaa;
+        cursor: not-allowed;
+      }
+
+      .btn-secundario {
+        width: 100%;
+        padding: 12px;
+        border: 2px solid #0d6efd;
+        border-radius: 8px;
+        background: white;
+        color: #0d6efd;
+        font-weight: bold;
+        cursor: pointer;
+        margin-top: 8px;
+      }
+
+      .btn-secundario:hover {
+        background: #e8f0fe;
+      }
+
+      .link-acao {
+        display: block;
+        text-align: center;
+        margin-top: 14px;
+        font-size: 14px;
+        color: #0d6efd;
+        cursor: pointer;
+        text-decoration: underline;
+      }
+
+      .erro {
+        color: red;
+        font-size: 14px;
+        margin-top: 8px;
+      }
+
+      .sucesso {
+        color: green;
+        font-size: 14px;
+        margin-top: 8px;
+      }
+
+      .info {
+        color: #0c5460;
+        background: #d1ecf1;
+        font-size: 13px;
+        margin-top: 8px;
+        margin-bottom: 15px;
+        padding: 10px;
+        border-radius: 8px;
+        text-align: center;
+      }
+
+      #painelUsuario,
+      #painelPergunta,
+      #painelNovaSenha,
+      #painelSucesso {
+        display: none;
+      }
+
+      #painelUsuario {
+        display: block;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <!-- Painel 1: Verificar usuário -->
+      <div id="painelUsuario">
+        <h2>Recuperar Senha</h2>
+        <p class="info">Digite seu nome de usuário para recuperar a senha</p>
+
+        <input
+          type="text"
+          id="username"
+          placeholder="Nome de usuário"
+          autocomplete="off"
+        />
+
+        <button id="btnVerificar" onclick="verificarUsuario()">
+          Verificar
+        </button>
+        <p class="erro" id="erroUsuario"></p>
+        <span class="link-acao" onclick="voltarLogin()">← Voltar ao login</span>
+      </div>
+
+      <!-- Painel 2: Pergunta secreta -->
+      <div id="painelPergunta">
+        <h2>Verificação de Segurança</h2>
+        <p class="info" id="perguntaSecreta">Carregando pergunta...</p>
+
+        <input
+          type="text"
+          id="resposta"
+          placeholder="Sua resposta"
+          autocomplete="off"
+        />
+
+        <button onclick="verificarResposta()">Verificar Resposta</button>
+        <p class="erro" id="erroPergunta"></p>
+        <span class="link-acao" onclick="voltarUsuario()">← Voltar</span>
+      </div>
+
+      <!-- Painel 3: Nova senha -->
+      <div id="painelNovaSenha">
+        <h2>Nova Senha</h2>
+
+        <input
+          type="password"
+          id="novaSenha"
+          placeholder="Nova senha (mín. 6 car.)"
+          autocomplete="new-password"
+        />
+        <input
+          type="password"
+          id="confirmSenha"
+          placeholder="Confirmar senha"
+          autocomplete="new-password"
+        />
+
+        <button onclick="alterarSenha()">Alterar Senha</button>
+        <p class="erro" id="erroNovaSenha"></p>
+      </div>
+
+      <!-- Painel 4: Sucesso -->
+      <div id="painelSucesso">
+        <h2>Senha Alterada!</h2>
+        <p class="sucesso">Sua senha foi alterada com sucesso.</p>
+        <p class="info">Agora você pode fazer login com sua nova senha.</p>
+        <button onclick="irParaLogin()">Ir para o Login</button>
+      </div>
+    </div>
+
+    <script>
+      let userIdAtual = null;
+
+      window.addEventListener("load", function () {
+        document.getElementById("username").value = "";
+        document.getElementById("resposta").value = "";
+        document.getElementById("novaSenha").value = "";
+        document.getElementById("confirmSenha").value = "";
+        document.getElementById("erroUsuario").innerText = "";
+        document.getElementById("erroPergunta").innerText = "";
+        document.getElementById("erroNovaSenha").innerText = "";
+      });
+
+      function voltarLogin() {
+        window.location.href = "Login.htm";
+      }
+
+      function irParaLogin() {
+        window.location.href = "Login.htm";
+      }
+
+      function voltarUsuario() {
+        document.getElementById("painelUsuario").style.display = "block";
+        document.getElementById("painelPergunta").style.display = "none";
+        document.getElementById("erroUsuario").innerText = "";
+        document.getElementById("username").value = "";
+      }
+
+      async function verificarUsuario() {
+        const username = document.getElementById("username").value.trim();
+        const erroEl = document.getElementById("erroUsuario");
+        const btn = document.getElementById("btnVerificar");
+
+        erroEl.innerText = "";
+
+        if (!username) {
+          erroEl.innerText = "Digite seu nome de usuário.";
+          return;
+        }
+
+        btn.disabled = true;
+        btn.innerText = "Verificando...";
+
+        try {
+          const response = await fetch("api/verificar_usuario.php", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ username: username }),
+          });
+
+          const data = await response.json();
+
+          if (response.ok && data.ok) {
+            userIdAtual = data.userId;
+            document.getElementById("perguntaSecreta").innerHTML =
+              `🔐 ${data.pergunta}`;
+
+            document.getElementById("painelUsuario").style.display = "none";
+            document.getElementById("painelPergunta").style.display = "block";
+            document.getElementById("resposta").value = "";
+          } else {
+            erroEl.innerText = data.erro || "Usuário não encontrado.";
+          }
+        } catch (error) {
+          erroEl.innerText = "Erro de ligação ao servidor.";
+          console.error("Erro:", error);
+        } finally {
+          btn.disabled = false;
+          btn.innerText = "Verificar";
+        }
+      }
+
+      async function verificarResposta() {
+        const resposta = document.getElementById("resposta").value.trim();
+        const erroEl = document.getElementById("erroPergunta");
+        const btn = event.target;
+
+        erroEl.innerText = "";
+
+        if (!resposta) {
+          erroEl.innerText = "Digite a resposta para a pergunta de segurança.";
+          return;
+        }
+
+        btn.disabled = true;
+        btn.innerText = "Verificando...";
+
+        try {
+          const response = await fetch("api/verificar_resposta.php", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ userId: userIdAtual, resposta: resposta }),
+          });
+
+          const data = await response.json();
+
+          if (response.ok && data.ok) {
+            document.getElementById("painelPergunta").style.display = "none";
+            document.getElementById("painelNovaSenha").style.display = "block";
+            document.getElementById("novaSenha").value = "";
+            document.getElementById("confirmSenha").value = "";
+          } else {
+            erroEl.innerText = data.erro || "Resposta incorreta.";
+          }
+        } catch (error) {
+          erroEl.innerText = "Erro de ligação ao servidor.";
+          console.error("Erro:", error);
+        } finally {
+          btn.disabled = false;
+          btn.innerText = "Verificar Resposta";
+        }
+      }
+
+      async function alterarSenha() {
+        const novaSenha = document.getElementById("novaSenha").value;
+        const confirmSenha = document.getElementById("confirmSenha").value;
+        const erroEl = document.getElementById("erroNovaSenha");
+        const btn = event.target;
+
+        erroEl.innerText = "";
+
+        if (!novaSenha || novaSenha.length < 6) {
+          erroEl.innerText = "A senha deve ter no mínimo 6 caracteres.";
+          return;
+        }
+
+        if (novaSenha !== confirmSenha) {
+          erroEl.innerText = "As senhas não coincidem.";
+          return;
+        }
+
+        btn.disabled = true;
+        btn.innerText = "Alterando...";
+
+        try {
+          const response = await fetch("api/alterar_senha_recuperacao.php", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ userId: userIdAtual, novaSenha: novaSenha }),
+          });
+
+          const data = await response.json();
+
+          if (response.ok && data.ok) {
+            document.getElementById("painelNovaSenha").style.display = "none";
+            document.getElementById("painelSucesso").style.display = "block";
+          } else {
+            erroEl.innerText = data.erro || "Erro ao alterar senha.";
+          }
+        } catch (error) {
+          erroEl.innerText = "Erro de ligação ao servidor.";
+          console.error("Erro:", error);
+        } finally {
+          btn.disabled = false;
+          btn.innerText = "Alterar Senha";
+        }
+      }
+
+      // Submeter com Enter
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") {
+          const painelUsuario =
+            document.getElementById("painelUsuario").style.display !== "none";
+          const painelPergunta =
+            document.getElementById("painelPergunta").style.display !== "none";
+          const painelNovaSenha =
+            document.getElementById("painelNovaSenha").style.display !== "none";
+
+          if (painelUsuario) {
+            verificarUsuario();
+          } else if (painelPergunta) {
+            verificarResposta();
+          } else if (painelNovaSenha) {
+            alterarSenha();
+          }
+        }
+      });
+    </script>
+  
+    <script>
+      // Limpar todos os campos ao carregar
+      window.addEventListener('load', function () {
+        document.querySelectorAll('input').forEach(function (el) {
+          el.value = '';
+        });
+      });
+    </script>
+</body>
+</html>

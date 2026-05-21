@@ -1,0 +1,775 @@
+﻿<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+<script>
+    (function(){
+      var h=document.documentElement;
+      if(localStorage.getItem('temaSistema')==='dark') h.classList.add('dark-mode');
+      h.classList.add('preloading');
+      document.addEventListener('DOMContentLoaded',function(){
+        requestAnimationFrame(function(){requestAnimationFrame(function(){h.classList.remove('preloading');});});
+      });
+    })();
+  </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Histórico - Makanda</title>
+    <script src="auth-guard.js"></script>
+    <script src="shared-settings.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', -apple-system, Roboto, Arial, sans-serif;
+            background: #f0f2f5;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Layout Principal */
+        .app-container {
+            display: flex;
+            height: 100vh;
+            position: relative;
+        }
+
+        /* Menu Lateral */
+        .sidebar-menu {
+            width: 260px;
+            background: white;
+            height: 100vh;
+            border-right: 1px solid #e9ecef;
+            position: fixed;
+            left: 0;
+            top: 0;
+            transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 1000;
+            box-shadow: 2px 0 12px rgba(0,0,0,0.03);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .sidebar-menu.collapsed {
+            width: 72px;
+        }
+
+        .menu-header {
+            height: 64px;
+            padding: 0 20px;
+            border-bottom: 1px solid #e9ecef;
+            background: white;
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .sidebar-menu.collapsed .menu-header {
+            padding: 0;
+            justify-content: center;
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .sidebar-menu.collapsed .logo-area {
+            justify-content: center;
+            width: 100%;
+        }
+
+        .logo-image {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            background: #0d6efd;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        .logo-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: inherit;
+        }
+
+        .logo-image span {
+            color: white;
+            font-weight: 700;
+            font-size: 0.95rem;
+        }
+
+        .logo-text h3 {
+            color: #1a1f36;
+            font-size: 0.95rem;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .logo-text p {
+            font-size: 0.6rem;
+            color: #8ba0bc;
+            margin-top: 2px;
+            white-space: nowrap;
+        }
+
+        .sidebar-menu.collapsed .logo-text {
+            display: none;
+        }
+
+        .nav-links {
+            flex: 1;
+            padding: 24px 16px;
+            overflow: hidden;
+        }
+
+        .sidebar-menu.collapsed .nav-links {
+            padding: 12px 4px;
+        }
+
+        .nav-links a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            text-decoration: none;
+            color: #4a5b6e;
+            border-radius: 10px;
+            margin-bottom: 6px;
+            transition: all 0.2s;
+            font-weight: 500;
+            font-size: 14px;
+            white-space: nowrap;
+        }
+
+        .sidebar-menu.collapsed .nav-links a {
+            padding: 10px 0;
+            justify-content: center;
+            gap: 0;
+            font-size: 0;
+        }
+
+        .sidebar-menu.collapsed .nav-links a svg {
+            flex-shrink: 0;
+        }
+
+        .nav-links a:hover {
+            background: #e8f0fe;
+            color: #0d6efd;
+        }
+
+        .nav-links a.active {
+            background: #0d6efd;
+            color: white;
+        }
+
+        .nav-links a.logout {
+            margin-top: 40px;
+            border-top: 1px solid #edf2f7;
+            padding-top: 16px;
+            color: #dc3545;
+        }
+
+        .nav-links a.logout:hover {
+            background: #fef2f2;
+            color: #dc3545;
+        }
+
+        /* Conteúdo Principal */
+        .main-content {
+            flex: 1;
+            margin-left: 260px;
+            transition: margin-left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .main-content.expanded {
+            margin-left: 72px;
+        }
+
+        /* Top Bar */
+        .top-bar {
+            background: white;
+            padding: 0 32px;
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            border-bottom: 1px solid #e9ecef;
+            height: 64px;
+        }
+
+        .user-area {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            background: #f8f9fa;
+            padding: 6px 20px;
+            border-radius: 40px;
+        }
+
+        .datetime-info {
+            text-align: right;
+        }
+
+        .time {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #212529;
+            font-family: 'Courier New', monospace;
+        }
+
+        .date {
+            font-size: 0.65rem;
+            color: #6c757d;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-left: 1px solid #dee2e6;
+            padding-left: 20px;
+        }
+
+        .avatar {
+            width: 40px;
+            height: 40px;
+            background-color: #0d6efd;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 1rem;
+        }
+
+        .user-text {
+            line-height: 1.3;
+        }
+
+        .user-name {
+            font-weight: 700;
+            color: #212529;
+            font-size: 0.9rem;
+        }
+
+        .user-role {
+            font-size: 0.65rem;
+            color: #6c757d;
+        }
+
+        /* Dashboard */
+        .main-dashboard {
+            flex: 1;
+            padding: 24px;
+            overflow-y: auto;
+        }
+
+        /* Header da página */
+        .page-header {
+            margin-bottom: 24px;
+        }
+
+        .page-header h2 {
+            color: #333;
+            font-size: 1.4rem;
+            font-weight: 600;
+        }
+
+        .page-header p {
+            color: #6c757d;
+            font-size: 0.8rem;
+            margin-top: 5px;
+        }
+
+        /* Tabela */
+        .table-container {
+            background: white;
+            border-radius: 20px;
+            border: 1px solid #eef2f6;
+            overflow: hidden;
+        }
+
+        .table-header {
+            padding: 18px 24px;
+            background: #fafcff;
+            border-bottom: 1px solid #edf2f7;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .search-box {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .search-box input {
+            padding: 10px 16px;
+            border: 1px solid #cfdfed;
+            border-radius: 12px;
+            width: 280px;
+            font-size: 0.85rem;
+        }
+
+        .search-box input:focus {
+            border-color: #0d6efd;
+            outline: none;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+            max-height: calc(100vh - 280px);
+            overflow-y: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            text-align: left;
+            padding: 14px 12px;
+            color: #5a6e85;
+            font-size: 0.7rem;
+            font-weight: 600;
+            border-bottom: 1px solid #edf2f7;
+            background: #fafcff;
+            position: sticky;
+            top: 0;
+        }
+
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #f1f4f9;
+            font-size: 0.85rem;
+        }
+
+        tr:hover {
+            background: #f8f9fa;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+
+        .badge-success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .badge-info {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+
+        .acao-btn {
+            padding: 5px 12px;
+            font-size: 0.7rem;
+            background: var(--primary-color, #0d6efd);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .acao-btn:hover {
+            filter: brightness(.9);
+        }
+
+        /* Paginação */
+        .pagination {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            padding: 16px 20px;
+            border-top: 1px solid #edf2f7;
+            background: white;
+        }
+
+        .pagination button {
+            padding: 6px 12px;
+            border: 1px solid #cfdfed;
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 0.8rem;
+        }
+
+        .pagination button:hover:not(:disabled) {
+            background: var(--primary-color, #0d6efd);
+            color: white;
+            border-color: var(--primary-color, #0d6efd);
+        }
+
+        .pagination button.active {
+            background: var(--primary-color, #0d6efd);
+            color: white;
+            border-color: var(--primary-color, #0d6efd);
+        }
+
+        .pagination button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Footer */
+        .system-footer {
+            background: white;
+            border-top: 1px solid #e9ecef;
+            padding: 10px 32px;
+            font-size: 0.7rem;
+            color: #6c757d;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        @media (max-width: 800px) {
+            .sidebar-menu { width: 240px; }
+            .sidebar-menu.collapsed { width: 60px; }
+            .main-content { margin-left: 240px; }
+            .main-content.expanded { margin-left: 60px; }
+            .top-bar { padding-left: 70px; }
+            .table-header { flex-direction: column; align-items: stretch; }
+            .search-box input { width: 100%; }
+        }
+    </style>
+    <link rel="stylesheet" href="dark-mode.css">`n  </head>
+<body>
+
+<div class="app-container">
+    <!-- Menu Lateral -->
+    <div class="sidebar-menu" id="sidebarMenu">
+        <div class="menu-header" onclick="toggleMenu()">
+            <div class="logo-area">
+                <div class="logo-image" id="menuLogo"><span>M</span></div>
+                <div class="logo-text">
+                    <h3>MAKANDA</h3>
+                    <p>Sistema de Gestao</p>
+                </div>
+            </div>
+        </div>
+        <div class="nav-links">
+            <a href="POS Venda.html"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 001.74 1.61H19a2 2 0 001.74-1.61L23 6H6"/></svg> Ponto de Venda</a>
+            <a href="Inventário.html"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg> Inventário</a>
+            <a href="Historico.html" class="active"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> Histórico</a>
+            <a href="Relatório.html" id="linkRelatorios"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/><line x1="2" y1="20" x2="22" y2="20"/></svg> Relatórios</a>
+            <a href="Definicoes.html"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg> Configurações</a>
+            <a href="#" onclick="logout()" class="logout"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg> Sair do Sistema</a>
+        </div>
+    </div>
+
+    <!-- Conteúdo Principal -->
+    <div class="main-content" id="mainContent">
+        <div class="top-bar">
+            <div class="user-area">
+                <div class="datetime-info">
+                    <div class="time" id="liveTime">--:--:--</div>
+                    <div class="date" id="liveDate">--/--/----</div>
+                </div>
+                <div class="user-profile">
+                    <div class="avatar" id="userAvatar">U</div>
+                    <div class="user-text">
+                        <div class="user-name" id="displayUserName">Operador</div>
+                        <div class="user-role">Histórico</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="main-dashboard">
+            <!-- Header -->
+            <div class="page-header">
+                <h2>Histórico de Vendas</h2>
+                <p>Registro completo de todas as vendas realizadas no sistema</p>
+            </div>
+
+            <!-- Tabela -->
+            <div class="table-container">
+                <div class="table-header">
+                    <span style="font-weight: 700;">Vendas Registradas</span>
+                    <div class="search-box">
+                        <input type="text" id="searchVenda" placeholder="Pesquisar por produto, cliente ou fatura..." onkeyup="pesquisarVenda()">
+                    </div>
+                </div>
+                <div class="table-wrapper">
+                    <table id="tabelaVendas">
+                        <thead>
+                            <tr>
+                                <th>Fatura</th>
+                                <th>Data</th>
+                                <th>Cliente</th>
+                                <th>Produto</th>
+                                <th>Código</th>
+                                <th>Qtd</th>
+                                <th>Pagamento</th>
+                                <th>Vendedor</th>
+                                <th>Total</th>
+                                <th>Ação</th>
+                            </tr>
+                        </thead>
+                        <tbody id="corpoTabela">
+                            <tr><td colspan="10" style="text-align:center; padding:40px;">Carregando vendas...</td</tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="pagination" id="pagination"></div>
+            </div>
+        </div>
+
+        <div class="system-footer">
+            <span>© 2026 MAKANDA - Sistema de Gestão</span>
+            <span>+244 953 112 569 | makanda@pos.ao</span>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Variáveis
+    let vendas = [];
+    let vendasFiltradas = [];
+    let paginaAtual = 1;
+    const itensPorPagina = 15;
+
+    // Toggle Menu
+    function toggleMenu() {
+        const sidebar = document.getElementById('sidebarMenu');
+        const mainContent = document.getElementById('mainContent');
+        const collapsed = sidebar.classList.toggle('collapsed');
+        mainContent.classList.toggle('expanded', collapsed);
+        localStorage.setItem('menuCollapsed', collapsed);
+    }
+
+    function loadMenuState() {
+        if (localStorage.getItem('menuCollapsed') === 'true') {
+            document.getElementById('sidebarMenu').classList.add('collapsed');
+            document.getElementById('mainContent').classList.add('expanded');
+        }
+    }
+
+    // Relógio
+    function atualizarRelogio() {
+        const now = new Date();
+        document.getElementById('liveTime').innerText = now.toLocaleTimeString('pt-AO');
+        document.getElementById('liveDate').innerHTML = now.toLocaleDateString('pt-AO', { 
+            year: 'numeric', month: 'long', day: 'numeric' 
+        });
+    }
+    setInterval(atualizarRelogio, 1000);
+    atualizarRelogio();
+
+    // Mostrar nome do utilizador da sessão
+    function mostrarUtilizador(user) {
+        document.getElementById('displayUserName').innerText = user;
+        document.getElementById('userAvatar').innerText = user.substring(0, 2).toUpperCase();
+    }
+    window.onAuthReady = mostrarUtilizador;
+    document.addEventListener('DOMContentLoaded', function() {
+        fetch('api/session.php')
+            .then(function(r) { return r.json(); })
+            .then(function(d) { if (d.ok && d.user) mostrarUtilizador(d.user); });
+    });
+
+    // Carregar Vendas da API
+    function carregarVendas() {
+        fetch("api/historico_vendas.php")
+            .then(res => res.json())
+            .then(data => {
+                vendas = data;
+                vendasFiltradas = [...vendas];
+                renderizarTabela();
+            })
+            .catch(() => {
+                // Dados de exemplo
+                vendas = gerarDadosExemplo();
+                vendasFiltradas = [...vendas];
+                renderizarTabela();
+            });
+    }
+
+    // Dados de exemplo
+    function gerarDadosExemplo() {
+        const produtos = ['Arroz 1kg', 'Óleo de Cozinha', 'Sabão em Pó', 'Shampoo', 'Caderno', 'Caneta', 'Farinha', 'Açúcar', 'Café', 'Leite'];
+        const clientes = ['João Silva', 'Maria Santos', 'Antonio Costa', 'Fernanda Lima', 'Carlos Souza'];
+        const pagamentos = ['Dinheiro', 'TPA', 'Transferência'];
+        const vendedores = ['João', 'Maria', 'Carlos'];
+        const dados = [];
+        
+        for (let i = 1; i <= 35; i++) {
+            const data = new Date(2026, 4, Math.floor(Math.random() * 30) + 1);
+            dados.push({
+                id: i,
+                numero_fatura: 'FA' + (1000 + i),
+                data: data.toLocaleDateString('pt-AO'),
+                data_raw: data.toISOString(),
+                cliente: clientes[Math.floor(Math.random() * clientes.length)],
+                produto: produtos[Math.floor(Math.random() * produtos.length)],
+                codigo: 'PRD' + (1000 + i),
+                quantidade: Math.floor(Math.random() * 10) + 1,
+                preco_unitario: Math.floor(Math.random() * 1000) + 100,
+                pagamento: pagamentos[Math.floor(Math.random() * pagamentos.length)],
+                vendedor: vendedores[Math.floor(Math.random() * vendedores.length)],
+                subtotal: 0
+            });
+            dados[dados.length - 1].subtotal = dados[dados.length - 1].quantidade * dados[dados.length - 1].preco_unitario;
+        }
+        
+        return dados.sort((a, b) => new Date(b.data_raw) - new Date(a.data_raw));
+    }
+
+    // Pesquisar
+    function pesquisarVenda() {
+        const termo = document.getElementById('searchVenda').value.toLowerCase();
+        
+        vendasFiltradas = vendas.filter(v => {
+            return (v.produto || '').toLowerCase().includes(termo) ||
+                   (v.cliente || '').toLowerCase().includes(termo) ||
+                   (v.codigo || '').toLowerCase().includes(termo) ||
+                   (v.numero_fatura || '').toLowerCase().includes(termo);
+        });
+        
+        paginaAtual = 1;
+        renderizarTabela();
+    }
+
+    // Renderizar tabela
+    function renderizarTabela() {
+        const tbody = document.getElementById('corpoTabela');
+        const start = (paginaAtual - 1) * itensPorPagina;
+        const end = start + itensPorPagina;
+        const paginatedVendas = vendasFiltradas.slice(start, end);
+        
+        if (paginatedVendas.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="10" style="text-align:center; padding:40px;">Nenhuma venda encontrada</td></tr>';
+            document.getElementById('pagination').innerHTML = '';
+            return;
+        }
+        
+        tbody.innerHTML = paginatedVendas.map(v => `
+            <tr>
+                <td><strong>${v.numero_fatura}</strong></td>
+                <td>${v.data}</td>
+                <td>${v.cliente || '-'}</td>
+                <td>${v.produto || '-'}</td>
+                <td>${v.codigo || '-'}</td>
+                <td>${v.quantidade}</td>
+                <td><span class="badge ${v.pagamento === 'Dinheiro' ? 'badge-success' : 'badge-info'}">${v.pagamento || '-'}</span></td>
+                <td>${v.vendedor || '-'}</td>
+                <td>${(v.subtotal || 0).toLocaleString()} Kz</td>
+                <td><button class="acao-btn" onclick="verDetalhes(${v.id})">Ver</button></td>
+            </tr>
+        `).join('');
+        
+        renderizarPaginacao();
+    }
+
+    // Paginação
+    function renderizarPaginacao() {
+        const totalPaginas = Math.ceil(vendasFiltradas.length / itensPorPagina);
+        const paginationDiv = document.getElementById('pagination');
+        
+        if (totalPaginas <= 1) {
+            paginationDiv.innerHTML = '';
+            return;
+        }
+        
+        let html = '';
+        html += `<button onclick="mudarPagina(${paginaAtual - 1})" ${paginaAtual === 1 ? 'disabled' : ''}>Anterior</button>`;
+        
+        for (let i = 1; i <= Math.min(totalPaginas, 5); i++) {
+            html += `<button class="${paginaAtual === i ? 'active' : ''}" onclick="mudarPagina(${i})">${i}</button>`;
+        }
+        
+        if (totalPaginas > 5) {
+            html += `<span style="padding: 6px 10px;">...</span>`;
+            html += `<button onclick="mudarPagina(${totalPaginas})">${totalPaginas}</button>`;
+        }
+        
+        html += `<button onclick="mudarPagina(${paginaAtual + 1})" ${paginaAtual === totalPaginas ? 'disabled' : ''}>Próximo</button>`;
+        
+        paginationDiv.innerHTML = html;
+    }
+
+    function mudarPagina(pagina) {
+        const totalPaginas = Math.ceil(vendasFiltradas.length / itensPorPagina);
+        if (pagina < 1 || pagina > totalPaginas) return;
+        paginaAtual = pagina;
+        renderizarTabela();
+    }
+
+    // Detalhes
+    function verDetalhes(id) {
+        const venda = vendas.find(v => v.id == id);
+        if (venda) {
+            alert(`
+                Fatura: ${venda.numero_fatura}
+                Data: ${venda.data}
+                Cliente: ${venda.cliente}
+                Produto: ${venda.produto}
+                Código: ${venda.codigo}
+                Quantidade: ${venda.quantidade}
+                Preço Unitário: ${venda.preco_unitario} Kz
+                Subtotal: ${venda.subtotal} Kz
+                Pagamento: ${venda.pagamento}
+                Vendedor: ${venda.vendedor || 'Não informado'}
+            `);
+        }
+    }
+
+    function logout() {
+        if (confirm("Deseja sair do sistema?")) {
+            authGuard.logout();
+        }
+    }
+
+    // Links do menu
+    document.addEventListener('DOMContentLoaded', function() {
+        const links = ['POS Venda.html', 'Inventário.html', 'Historico.html', 'Relatório.html'];
+        links.forEach(url => {
+            const link = document.querySelector(`.nav-links a[href="${url}"]`);
+            if (link) {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    window.location.href = url;
+                });
+            }
+        });
+        
+    
+        document.getElementById('linkConfiguracoes')?.addEventListener('click', (e) => {
+            e.preventDefault();
+            alert('Módulo em desenvolvimento');
+        });
+    });
+
+    // Inicialização
+    loadMenuState();
+    carregarVendas();
+</script>
+</body>
+</html>

@@ -1,0 +1,1716 @@
+﻿<!doctype html>
+<html lang="pt">
+  <head>
+    <meta charset="UTF-8" />
+<script>
+    (function(){
+      var h=document.documentElement;
+      if(localStorage.getItem('temaSistema')==='dark') h.classList.add('dark-mode');
+      h.classList.add('preloading');
+      document.addEventListener('DOMContentLoaded',function(){
+        requestAnimationFrame(function(){requestAnimationFrame(function(){h.classList.remove('preloading');});});
+      });
+    })();
+  </script>
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, user-scalable=no"
+    />
+    <title>Configuracoes - Makanda</title>
+    <script src="auth-guard.js"></script>
+    <script src="shared-settings.js"></script>
+    <style>
+      /* Variaveis de cores - Personalizaveis */
+      :root {
+        --primary-color: #0d6efd;
+        --primary-hover: #0b5ed7;
+        --primary-light: #e8f0fe;
+        --bg-body: #f0f2f5;
+        --bg-card: #ffffff;
+        --text-dark: #1a1f36;
+        --text-muted: #6c757d;
+        --text-light: #8ba0bc;
+        --border-color: #e9ecef;
+        --danger-color: #dc3545;
+        --danger-hover: #c82333;
+        --success-color: #28a745;
+        --success-hover: #218838;
+        --sidebar-bg: #ffffff;
+        --input-border: #e2e8f0;
+        --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+        --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.08);
+        --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family:
+          "Segoe UI",
+          -apple-system,
+          Roboto,
+          Arial,
+          sans-serif;
+        background: var(--bg-body);
+        height: 100vh;
+        overflow: hidden;
+      }
+
+      /* Modal de Senha */
+      .modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: 2000;
+        justify-content: center;
+        align-items: center;
+      }
+
+      .modal.active {
+        display: flex;
+      }
+
+      .modal-content {
+        background: var(--bg-card);
+        border-radius: 20px;
+        padding: 32px;
+        width: 90%;
+        max-width: 420px;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+      }
+
+      .modal-content h3 {
+        margin-bottom: 16px;
+        color: var(--text-dark);
+        font-size: 1.3rem;
+      }
+
+      .modal-content p {
+        margin-bottom: 20px;
+        color: var(--text-muted);
+      }
+
+      .modal-content input {
+        width: 100%;
+        padding: 12px 16px;
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        margin-bottom: 24px;
+        font-size: 1rem;
+        transition: var(--transition);
+      }
+
+      .modal-content input:focus {
+        outline: none;
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.1);
+      }
+
+      .modal-buttons {
+        display: flex;
+        gap: 12px;
+        justify-content: flex-end;
+      }
+
+      .app-container {
+        display: flex;
+        height: 100vh;
+        position: relative;
+      }
+
+      /* Menu Lateral */
+      .sidebar-menu {
+        width: 260px;
+        background: var(--sidebar-bg);
+        height: 100vh;
+        border-right: 1px solid var(--border-color);
+        position: fixed;
+        left: 0;
+        top: 0;
+        transition: var(--transition);
+        z-index: 1000;
+        box-shadow: 2px 0 12px rgba(0,0,0,0.03);
+        display: flex;
+        flex-direction: column;
+      }
+
+      .sidebar-menu.collapsed {
+        width: 72px;
+      }
+
+      /* Menu Header */
+      .menu-header {
+        height: 64px;
+        padding: 0 16px;
+        background: var(--sidebar-bg);
+        display: flex;
+        align-items: center;
+        justify-content: flex-start;
+        border-bottom: 1px solid var(--border-color);
+        transition: var(--transition);
+        cursor: pointer;
+        flex-shrink: 0;
+      }
+
+      .sidebar-menu.collapsed .menu-header {
+        padding: 0;
+        justify-content: center;
+      }
+
+      .logo-area {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        transition: var(--transition);
+        cursor: pointer;
+      }
+
+      .sidebar-menu.collapsed .logo-area {
+        justify-content: center;
+        width: 100%;
+      }
+
+      .logo-image {
+        width: 38px;
+        height: 38px;
+        border-radius: 10px;
+        background: var(--primary-color);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        flex-shrink: 0;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+        cursor: pointer;
+        transition: var(--transition);
+      }
+
+      .logo-image:hover {
+        opacity: 0.9;
+      }
+
+      .logo-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+
+      .logo-image span {
+        color: white;
+        font-weight: 700;
+        font-size: 0.95rem;
+      }
+
+      .logo-text {
+        transition: var(--transition);
+        opacity: 1;
+        white-space: nowrap;
+      }
+
+      .sidebar-menu.collapsed .logo-text {
+        display: none;
+      }
+
+      .logo-text h3 {
+        color: var(--text-dark);
+        font-size: 1rem;
+        font-weight: 700;
+      }
+
+      .logo-text p {
+        font-size: 0.6rem;
+        color: var(--text-light);
+        margin-top: 2px;
+      }
+
+      .nav-links {
+        flex: 1;
+        padding: 12px 12px;
+        overflow-y: auto;
+      }
+
+      .sidebar-menu.collapsed .nav-links {
+        padding: 12px 4px;
+      }
+
+      .nav-links a {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 10px 12px;
+        text-decoration: none;
+        color: #4a5b6e;
+        border-radius: 8px;
+        margin-bottom: 2px;
+        transition: var(--transition);
+        font-weight: 500;
+        font-size: 0.85rem;
+        white-space: nowrap;
+      }
+
+      .nav-links a svg {
+        flex-shrink: 0;
+      }
+
+      .sidebar-menu.collapsed .nav-links a {
+        padding: 10px 0;
+        justify-content: center;
+        gap: 0;
+        border-radius: 8px;
+        width: 44px;
+        margin-left: auto;
+        margin-right: auto;
+      }
+
+      .nav-links a:hover {
+        background: var(--primary-light);
+        color: var(--primary-color);
+      }
+
+      .nav-links a.active {
+        background: var(--primary-color);
+        color: white;
+      }
+
+      .nav-links a.logout {
+        margin-top: 20px;
+        border-top: 1px solid var(--border-color);
+        padding-top: 12px;
+        color: var(--danger-color);
+      }
+
+      .nav-links a.logout:hover {
+        background: #fef2f2;
+        color: var(--danger-color);
+      }
+
+      .nav-text {
+        transition: var(--transition);
+        opacity: 1;
+      }
+
+      .sidebar-menu.collapsed .nav-text {
+        display: none;
+      }
+
+      /* Conteudo Principal */
+      .main-content {
+        flex: 1;
+        margin-left: 260px;
+        transition: var(--transition);
+        display: flex;
+        flex-direction: column;
+        height: 100vh;
+        overflow: hidden;
+      }
+
+      .main-content.expanded {
+        margin-left: 72px;
+      }
+
+      /* Top Bar */
+      .top-bar {
+        background: var(--bg-card);
+        padding: 0 24px;
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        border-bottom: 1px solid var(--border-color);
+        height: 64px;
+        flex-shrink: 0;
+      }
+
+      .user-area {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        background: var(--bg-body);
+        padding: 5px 14px 5px 14px;
+        border-radius: 40px;
+      }
+
+      .datetime-info {
+        text-align: right;
+        line-height: 1.3;
+      }
+
+      .time {
+        font-size: 0.82rem;
+        font-weight: 600;
+        color: var(--text-dark);
+        letter-spacing: 0.3px;
+      }
+
+      .date {
+        font-size: 0.58rem;
+        color: var(--text-muted);
+      }
+
+      .user-profile {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        cursor: pointer;
+        transition: var(--transition);
+        border-left: 1px solid var(--border-color);
+        padding-left: 14px;
+      }
+
+      .user-profile:hover .user-name {
+        color: var(--primary-color);
+      }
+
+      .avatar {
+        width: 32px;
+        height: 32px;
+        background-color: var(--primary-color);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: 600;
+        font-size: 0.75rem;
+        background-size: cover;
+        background-position: center;
+        flex-shrink: 0;
+      }
+
+      .user-name {
+        font-weight: 600;
+        color: var(--text-dark);
+        font-size: 0.8rem;
+        transition: var(--transition);
+      }
+
+      .user-role {
+        font-size: 0.58rem;
+        color: var(--text-muted);
+      }
+
+      /* Dashboard */
+      .main-dashboard {
+        flex: 1;
+        padding: 24px 28px;
+        overflow-y: auto;
+      }
+
+      .page-header {
+        margin-bottom: 24px;
+      }
+
+      .page-header h2 {
+        color: var(--text-dark);
+        font-size: 1.4rem;
+        font-weight: 700;
+      }
+
+      .page-header p {
+        color: var(--text-muted);
+        font-size: 0.8rem;
+        margin-top: 4px;
+      }
+
+      /* Tabs */
+      .settings-tabs {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 24px;
+        border-bottom: 1px solid var(--border-color);
+      }
+
+      .tab-btn {
+        padding: 10px 20px;
+        background: none;
+        border: none;
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: var(--text-muted);
+        cursor: pointer;
+        transition: var(--transition);
+        border-radius: 8px 8px 0 0;
+        position: relative;
+      }
+
+      .tab-btn:hover {
+        color: var(--primary-color);
+      }
+
+      .tab-btn.active {
+        color: var(--primary-color);
+      }
+
+      .tab-btn.active::after {
+        content: "";
+        position: absolute;
+        bottom: -1px;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background: var(--primary-color);
+      }
+
+      .tab-content {
+        display: none;
+        animation: fadeIn 0.3s ease;
+      }
+
+      .tab-content.active {
+        display: block;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      /* Grid Layout */
+      .settings-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 20px;
+      }
+
+      .full-width {
+        grid-column: span 2;
+      }
+
+      /* Cards */
+      .settings-card {
+        background: var(--bg-card);
+        border-radius: 16px;
+        border: 1px solid var(--border-color);
+        overflow: hidden;
+        transition: var(--transition);
+      }
+
+      .settings-card:hover {
+        box-shadow: var(--shadow-md);
+      }
+
+      .settings-header {
+        padding: 14px 20px;
+        background: #fafbfc;
+        border-bottom: 1px solid var(--border-color);
+        font-weight: 600;
+        font-size: 0.85rem;
+        color: var(--text-dark);
+      }
+
+      .settings-body {
+        padding: 20px;
+      }
+
+      .form-group {
+        margin-bottom: 16px;
+      }
+
+      .form-group label {
+        display: block;
+        font-size: 0.65rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        color: var(--text-muted);
+        margin-bottom: 6px;
+        letter-spacing: 0.3px;
+      }
+
+      .form-group input,
+      .form-group select,
+      .form-group textarea {
+        width: 100%;
+        padding: 8px 12px;
+        border: 1px solid var(--input-border);
+        border-radius: 10px;
+        font-size: 0.8rem;
+        font-family: inherit;
+        transition: var(--transition);
+        background: var(--bg-card);
+      }
+
+      .form-group input:focus,
+      .form-group select:focus,
+      .form-group textarea:focus {
+        border-color: var(--primary-color);
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.1);
+      }
+
+      /* Upload Area */
+      .upload-area {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 14px;
+      }
+
+      .upload-preview {
+        width: 100px;
+        height: 100px;
+        border: 2px dashed var(--border-color);
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        background: #f8f9fa;
+      }
+
+      .upload-preview.circle {
+        border-radius: 50%;
+      }
+
+      .upload-preview img {
+        max-width: 100%;
+        max-height: 100%;
+        object-fit: contain;
+      }
+
+      .upload-preview.circle img {
+        object-fit: cover;
+      }
+
+      .upload-placeholder {
+        text-align: center;
+        color: var(--text-muted);
+        font-size: 0.7rem;
+      }
+
+      /* Color Picker */
+      .color-palette {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-bottom: 14px;
+      }
+
+      .color-option {
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        cursor: pointer;
+        border: 2px solid transparent;
+        transition: var(--transition);
+      }
+
+      .color-option:hover {
+        transform: scale(1.05);
+      }
+
+      .color-option.selected {
+        border-color: var(--text-dark);
+        box-shadow:
+          0 0 0 1px white,
+          0 0 0 3px var(--text-dark);
+      }
+
+      .color-hex-input {
+        display: flex;
+        gap: 10px;
+      }
+
+      .color-hex-input input {
+        flex: 1;
+      }
+
+      /* Buttons */
+      .btn {
+        padding: 8px 18px;
+        border-radius: 10px;
+        font-weight: 600;
+        font-size: 0.75rem;
+        border: none;
+        cursor: pointer;
+        transition: var(--transition);
+      }
+
+      .btn-primary {
+        background: var(--primary-color);
+        color: white;
+      }
+
+      .btn-primary:hover {
+        background: var(--primary-hover);
+      }
+
+      .btn-danger {
+        background: var(--danger-color);
+        color: white;
+      }
+
+      .btn-danger:hover {
+        background: var(--danger-hover);
+      }
+
+      .btn-success {
+        background: var(--success-color);
+        color: white;
+      }
+
+      .btn-success:hover {
+        background: var(--success-hover);
+      }
+
+      .btn-outline {
+        background: transparent;
+        border: 1px solid var(--border-color);
+        color: var(--text-dark);
+      }
+
+      .btn-outline:hover {
+        border-color: var(--primary-color);
+        color: var(--primary-color);
+      }
+
+      .btn-system-group {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+
+      .btn-export,
+      .btn-import-bk,
+      .btn-reset-sys {
+        border: none;
+        padding: 9px 20px;
+        border-radius: 8px;
+        font-size: 0.85rem;
+        font-weight: 500;
+        color: #fff;
+        cursor: pointer;
+        transition: filter 0.15s ease;
+      }
+
+      .btn-export,
+      .btn-import-bk,
+      .btn-reset-sys { background: var(--primary-color, #0d6efd); }
+
+      .btn-export:hover,
+      .btn-import-bk:hover,
+      .btn-reset-sys:hover { filter: brightness(.9); }
+
+      .btn-group {
+        display: flex;
+        gap: 10px;
+        margin-top: 16px;
+        flex-wrap: wrap;
+      }
+
+      hr {
+        margin: 16px 0;
+        border: none;
+        border-top: 1px solid var(--border-color);
+      }
+
+      /* Modo Escuro */
+      body.dark-mode {
+        --bg-body: #0f172a;
+        --bg-card: #1e293b;
+        --text-dark: #f1f5f9;
+        --text-muted: #94a3b8;
+        --text-light: #64748b;
+        --border-color: #334155;
+        --sidebar-bg: #1e293b;
+        --input-border: #475569;
+        --primary-light: #1e3a5f;
+      }
+
+      body.dark-mode .color-option.selected {
+        border-color: #f1f5f9;
+      }
+
+      body.dark-mode .user-area {
+        background: #334155;
+      }
+
+      body.dark-mode .user-profile {
+        border-left-color: #475569;
+      }
+
+      body.dark-mode .settings-header {
+        background: #0f172a;
+      }
+
+      body.dark-mode .upload-preview {
+        background: #0f172a;
+      }
+
+      /* Footer */
+      .system-footer {
+        background: var(--bg-card);
+        border-top: 1px solid var(--border-color);
+        padding: 10px 28px;
+        font-size: 0.65rem;
+        color: var(--text-muted);
+        display: flex;
+        justify-content: space-between;
+      }
+
+      /* Responsive */
+      @media (max-width: 900px) {
+        .settings-grid {
+          grid-template-columns: 1fr;
+          gap: 16px;
+        }
+        .full-width {
+          grid-column: span 1;
+        }
+        .main-dashboard {
+          padding: 16px;
+        }
+        .tab-btn {
+          padding: 8px 14px;
+          font-size: 0.75rem;
+        }
+        .top-bar {
+          padding: 0 16px;
+          height: 56px;
+        }
+        .user-text {
+          display: none;
+        }
+      }
+    </style>
+      <link rel="stylesheet" href="dark-mode.css">`n  </head>
+  <body>
+    <!-- Modal de Senha -->
+    <div id="senhaModal" class="modal">
+      <div class="modal-content">
+        <h3>Confirmar Acao</h3>
+        <p>Digite sua senha para confirmar esta alteracao</p>
+        <input type="password" id="senhaConfirmacao" placeholder="Sua senha" />
+        <div class="modal-buttons">
+          <button class="btn btn-outline" onclick="fecharModal()">
+            Cancelar
+          </button>
+          <button class="btn btn-primary" onclick="confirmarSenha()">
+            Confirmar
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="app-container">
+      <!-- Menu Lateral -->
+      <div class="sidebar-menu" id="sidebarMenu">
+        <div class="menu-header" onclick="toggleMenu()">
+          <div class="logo-area">
+            <div class="logo-image" id="menuLogo">
+              <span>M</span>
+            </div>
+            <div class="logo-text">
+              <h3>MAKANDA</h3>
+              <p>Sistema de Gestao</p>
+            </div>
+          </div>
+        </div>
+        <div class="nav-links">
+          <a href="POS Venda.html">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 001.74 1.61H19a2 2 0 001.74-1.61L23 6H6"/></svg>
+            <span class="nav-text">Ponto de Venda</span>
+          </a>
+          <a href="Inventário.html">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+            <span class="nav-text">Inventario</span>
+          </a>
+          <a href="Historico.html">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            <span class="nav-text">Historico</span>
+          </a>
+          <a href="Relatório.html">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/><line x1="2" y1="20" x2="22" y2="20"/></svg>
+            <span class="nav-text">Relatorios</span>
+          </a>
+          <a href="Definicoes.html" class="active">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+            <span class="nav-text">Configuracoes</span>
+          </a>
+          <a href="#" onclick="logout()" class="logout">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+            <span class="nav-text">Sair do Sistema</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Conteudo Principal -->
+      <div class="main-content" id="mainContent">
+        <div class="top-bar">
+          <div class="user-area">
+            <div class="datetime-info">
+              <div class="time" id="liveTime">--:--</div>
+              <div class="date" id="liveDate">--/--/----</div>
+            </div>
+            <div class="user-profile" onclick="switchTab('usuario')">
+              <div class="avatar" id="userAvatar">U</div>
+              <div class="user-text">
+                <div class="user-name" id="displayUserName">Utilizador</div>
+                <div class="user-role">Admin</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="main-dashboard">
+          <div class="page-header">
+            <h2>Configuracoes</h2>
+            <p>Personalize o sistema e gerencie as informacoes</p>
+          </div>
+
+          <!-- Tabs -->
+          <div class="settings-tabs">
+            <button
+              class="tab-btn active"
+              onclick="switchTab('personalizacao')"
+            >
+              Personalizacao
+            </button>
+            <button class="tab-btn" onclick="switchTab('empresa')">
+              Empresa
+            </button>
+            <button class="tab-btn" onclick="switchTab('usuario')">
+              Utilizador
+            </button>
+          </div>
+
+          <!-- Tab Personalizacao -->
+          <div id="tab-personalizacao" class="tab-content active">
+            <div class="settings-grid">
+              <div class="settings-card">
+                <div class="settings-header">Tema e Cores</div>
+                <div class="settings-body">
+                  <div class="form-group">
+                    <label>Modo de Visualizacao</label>
+                    <select
+                      id="temaModo"
+                      onchange="abrirModalComSenha('alterarTema')"
+                    >
+                      <option value="light">Modo Claro</option>
+                      <option value="dark">Modo Escuro</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label>Cor Principal</label>
+                    <div class="color-palette" id="colorPalette">
+                      <div
+                        class="color-option"
+                        style="background: #0d6efd"
+                        data-color="#0d6efd"
+                      ></div>
+                      <div
+                        class="color-option"
+                        style="background: #198754"
+                        data-color="#198754"
+                      ></div>
+                      <div
+                        class="color-option"
+                        style="background: #6f42c1"
+                        data-color="#6f42c1"
+                      ></div>
+                      <div
+                        class="color-option"
+                        style="background: #ffc107"
+                        data-color="#ffc107"
+                      ></div>
+                      <div
+                        class="color-option"
+                        style="background: #d63384"
+                        data-color="#d63384"
+                      ></div>
+                      <div
+                        class="color-option"
+                        style="background: #dc3545"
+                        data-color="#dc3545"
+                      ></div>
+                      <div
+                        class="color-option"
+                        style="background: #6c757d"
+                        data-color="#6c757d"
+                      ></div>
+                    </div>
+                    <div class="color-hex-input">
+                      <input
+                        type="text"
+                        id="corHex"
+                        placeholder="#RRGGBB"
+                        maxlength="7"
+                      />
+                      <button
+                        class="btn btn-primary"
+                        onclick="abrirModalComSenha('aplicarCorPersonalizada')"
+                      >
+                        Aplicar
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="settings-card">
+                <div class="settings-header">Configuracao da Fatura</div>
+                <div class="settings-body">
+                  <div class="form-group">
+                    <label>Tamanho da Fatura</label>
+                    <select
+                      id="tamanhoFatura"
+                    >
+                      <option value="a4">A4 - Profissional (210x297mm)</option>
+                      <option value="termica">Termica Pequena (80mm)</option>
+                      <option value="media">Media (105x148mm)</option>
+                      <option value="carta">Carta (216x279mm)</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label>Margem (mm)</label>
+                    <input
+                      type="number"
+                      id="margemFatura"
+                      value="10"
+                      step="1"
+                    />
+                  </div>
+                  <div class="btn-group">
+                    <button
+                      class="btn btn-primary"
+                      onclick="abrirModalComSenha('salvarConfigFatura')"
+                    >
+                      Salvar
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="settings-card full-width">
+                <div class="settings-header">Sistema</div>
+                <div class="settings-body">
+                  <div
+                    style="
+                      display: flex;
+                      gap: 20px;
+                      flex-wrap: wrap;
+                      justify-content: space-between;
+                    "
+                  >
+                    <div>
+                      <div class="form-group">
+                        <label>Versao</label>
+                        <input
+                          type="text"
+                          value="MAKANDA v2.0"
+                          readonly
+                          style="
+                            background: #f5f5f5;
+                            width: auto;
+                            min-width: 140px;
+                          "
+                        />
+                      </div>
+                      <div class="form-group">
+                        <label>Ultimo Backup</label>
+                        <input
+                          type="text"
+                          id="ultimoBackup"
+                          value="Nunca"
+                          readonly
+                          style="
+                            background: #f5f5f5;
+                            width: auto;
+                            min-width: 140px;
+                          "
+                        />
+                      </div>
+                    </div>
+                    <div>
+                      <div class="btn-system-group" style="margin-top: 0">
+                        <button class="btn-export" onclick="abrirModalComSenha('exportarBackup')">Exportar</button>
+                        <button class="btn-import-bk" onclick="abrirModalComSenha('importarBackup')">Importar</button>
+                        <button class="btn-reset-sys" onclick="abrirModalComSenha('confirmarReset')">Reset</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tab Empresa -->
+          <div id="tab-empresa" class="tab-content">
+            <div class="settings-grid">
+              <div class="settings-card">
+                <div class="settings-header">Logo</div>
+                <div class="settings-body">
+                  <div class="upload-area">
+                    <div class="upload-preview" id="logoPreview">
+                      <div class="upload-placeholder">Logo</div>
+                    </div>
+                    <div>
+                      <button
+                        class="btn btn-primary"
+                        onclick="document.getElementById('logoInput').click()"
+                      >
+                        Carregar
+                      </button>
+                      <input
+                        type="file"
+                        id="logoInput"
+                        accept="image/*"
+                        onchange="carregarLogo(event)"
+                        style="display: none"
+                      />
+                      <button class="btn btn-outline" onclick="abrirModalComSenha('removerLogo')">
+                        Remover
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="settings-card">
+                <div class="settings-header">Dados</div>
+                <div class="settings-body">
+                  <div class="form-group">
+                    <label>Empresa</label>
+                    <input type="text" id="empresaNome" placeholder="Nome" />
+                  </div>
+                  <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="empresaEmail" placeholder="Email" />
+                  </div>
+                  <div class="form-group">
+                    <label>Telefone</label>
+                    <input
+                      type="tel"
+                      id="empresaTelefone"
+                      placeholder="Telefone"
+                    />
+                  </div>
+                  <div class="form-group">
+                    <label>NIF</label>
+                    <input type="text" id="empresaNif" placeholder="NIF" />
+                  </div>
+                  <div class="form-group">
+                    <label>Endereco</label>
+                    <input
+                      type="text"
+                      id="empresaEndereco"
+                      placeholder="Endereco"
+                    />
+                  </div>
+                  <div class="form-group">
+                    <label>Moeda</label>
+                    <select id="empresaMoeda">
+                      <option value="KZ">KZ - Kwanza</option>
+                      <option value="USD">USD - Dolar</option>
+                      <option value="EUR">EUR - Euro</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label>Imposto (%)</label>
+                    <input
+                      type="number"
+                      id="empresaImposto"
+                      value="14"
+                      step="1"
+                    />
+                  </div>
+                  <div class="form-group">
+                    <label>Rodape</label>
+                    <textarea
+                      id="empresaRodape"
+                      rows="2"
+                      placeholder="Mensagem..."
+                    ></textarea>
+                  </div>
+                  <div class="btn-group">
+                    <button
+                      class="btn btn-primary"
+                      onclick="abrirModalComSenha('salvarEmpresa')"
+                    >
+                      Salvar
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tab Utilizador -->
+          <div id="tab-usuario" class="tab-content">
+            <div class="settings-grid">
+              <div class="settings-card">
+                <div class="settings-header">Avatar</div>
+                <div class="settings-body">
+                  <div class="upload-area">
+                    <div class="upload-preview circle" id="userAvatarPreview">
+                      <div class="upload-placeholder">Foto</div>
+                    </div>
+                    <div>
+                      <button
+                        class="btn btn-primary"
+                        onclick="document.getElementById('avatarInput').click()"
+                      >
+                        Carregar
+                      </button>
+                      <input
+                        type="file"
+                        id="avatarInput"
+                        accept="image/*"
+                        onchange="carregarAvatar(event)"
+                        style="display: none"
+                      />
+                      <button class="btn btn-outline" onclick="abrirModalComSenha('removerAvatar')">
+                        Remover
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="settings-card">
+                <div class="settings-header">Dados</div>
+                <div class="settings-body">
+                  <div class="form-group">
+                    <label>Nome de utilizador</label>
+                    <input type="text" id="userNome" placeholder="Nome de utilizador (login)" />
+                  </div>
+                  <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="userEmail" placeholder="Email" />
+                  </div>
+                  <hr />
+                  <div class="form-group">
+                    <label>Nova Senha</label>
+                    <input
+                      type="password"
+                      id="novaSenha"
+                      placeholder="Minimo 6 caracteres"
+                    />
+                    <input
+                      type="password"
+                      id="confirmSenha"
+                      placeholder="Confirmar"
+                      style="margin-top: 10px"
+                    />
+                  </div>
+                  <div class="btn-group">
+                    <button
+                      class="btn btn-success"
+                      onclick="abrirModalComSenha('atualizarPerfil')"
+                    >
+                      Atualizar
+                    </button>
+                    <button
+                      class="btn btn-danger"
+                      onclick="abrirModalComSenha('alterarSenha')"
+                    >
+                      Senha
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="system-footer">
+          <span>MAKANDA 2026</span>
+          <span>makanda@pos.ao</span>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      /* ── Modal de confirmação de senha ──────────────────────────────── */
+      let acaoPendente  = null;
+      let dadosPendentes = null;   // dados extra (ex: URL de ficheiro carregado)
+
+      function abrirModalComSenha(acao, dados) {
+        acaoPendente   = acao;
+        dadosPendentes = dados !== undefined ? dados : null;
+        document.getElementById("senhaModal").classList.add("active");
+        document.getElementById("senhaConfirmacao").value = "";
+        setTimeout(() => document.getElementById("senhaConfirmacao").focus(), 100);
+      }
+
+      function fecharModal() {
+        document.getElementById("senhaModal").classList.remove("active");
+        acaoPendente   = null;
+        dadosPendentes = null;
+      }
+
+      async function confirmarSenha() {
+        const senha = document.getElementById("senhaConfirmacao").value;
+        if (!senha) return alert("Digite a sua senha.");
+        try {
+          const res  = await fetch("api/verificar_senha.php", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ senha })
+          });
+          const data = await res.json();
+          if (data.ok) {
+            const acao  = acaoPendente;
+            const dados = dadosPendentes;
+            fecharModal();
+            if      (acao === "aplicarCor")            aplicarCor(dados);
+            else if (acao === "aplicarCorPersonalizada") aplicarCorPersonalizada();
+            else if (acao === "alterarTema")            alterarTema();
+            else if (acao === "salvarConfigFatura")     salvarConfigFatura();
+            else if (acao === "confirmarAvatar")        confirmarAvatar(dados);
+            else if (acao === "confirmarLogo")          confirmarLogo(dados);
+            else if (acao === "removerAvatar")          removerAvatar();
+            else if (acao === "removerLogo")            removerLogo();
+            else if (acao === "salvarEmpresa")          salvarEmpresa();
+            else if (acao === "atualizarPerfil")        atualizarPerfil();
+            else if (acao === "alterarSenha")           alterarSenha();
+            else if (acao === "confirmarReset")         confirmarReset();
+            else if (acao === "exportarBackup")         exportarBackup();
+            else if (acao === "importarBackup")         importarBackup();
+          } else {
+            alert("Senha incorreta!");
+          }
+        } catch (e) {
+          alert("Erro ao verificar a senha. Tente novamente.");
+        }
+      }
+
+      /* ── Menu lateral ────────────────────────────────────────────── */
+      function toggleMenu() {
+        const sidebar = document.getElementById("sidebarMenu");
+        const mainContent = document.getElementById("mainContent");
+        const collapsed = sidebar.classList.toggle("collapsed");
+        mainContent.classList.toggle("expanded", collapsed);
+        localStorage.setItem("menuCollapsed", collapsed);
+      }
+
+      function loadMenuState() {
+        if (localStorage.getItem("menuCollapsed") === "true") {
+          document.getElementById("sidebarMenu").classList.add("collapsed");
+          document.getElementById("mainContent").classList.add("expanded");
+        }
+      }
+
+      /* ── Tabs ────────────────────────────────────────────────────── */
+      function switchTab(tabName) {
+        document.querySelectorAll(".tab-content").forEach(t => t.classList.remove("active"));
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        document.getElementById("tab-" + tabName).classList.add("active");
+        if (event && event.target) event.target.classList.add("active");
+      }
+
+      /* ── Relógio ─────────────────────────────────────────────────── */
+      function atualizarRelogio() {
+        const now = new Date();
+        document.getElementById("liveTime").innerText =
+          now.toLocaleTimeString("pt-AO", { hour: "2-digit", minute: "2-digit" });
+        document.getElementById("liveDate").innerText =
+          now.toLocaleDateString("pt-AO", { day: "2-digit", month: "2-digit", year: "numeric" });
+      }
+      setInterval(atualizarRelogio, 1000);
+      atualizarRelogio();
+
+      /* ── Cor e tema ─────────────────────────────────────────────── */
+      function alterarTema() {
+        const modo   = document.getElementById("temaModo").value;
+        const isDark = modo === "dark";
+        document.documentElement.classList.toggle("dark-mode", isDark);
+        document.body.classList.toggle("dark-mode", isDark);
+        localStorage.setItem("temaSistema", modo);
+      }
+
+      function aplicarCor(cor) {
+        if (!cor) return;
+        document.documentElement.style.setProperty("--primary-color", cor);
+        document.documentElement.style.setProperty("--primary-hover", cor);
+        localStorage.setItem("corPrincipal", cor);
+        document.getElementById("corHex").value = cor;
+        document.querySelectorAll(".color-option").forEach(function (o) {
+          o.classList.toggle("selected", o.dataset.color === cor);
+        });
+      }
+
+      function aplicarCorPersonalizada() {
+        const cor = document.getElementById("corHex").value.trim();
+        if (/^#[0-9A-Fa-f]{6}$/.test(cor)) {
+          aplicarCor(cor);
+        } else {
+          alert("Cor inválida! Use o formato #RRGGBB");
+        }
+      }
+
+      document.querySelectorAll(".color-option").forEach(function (opt) {
+        opt.addEventListener("click", function () {
+          abrirModalComSenha("aplicarCor", this.dataset.color);
+        });
+      });
+
+      /* ── Configuração de fatura ─────────────────────────────────── */
+      function salvarConfigFatura() {
+        localStorage.setItem("configFatura", JSON.stringify({
+          tamanho: document.getElementById("tamanhoFatura").value,
+          margem:  document.getElementById("margemFatura").value
+        }));
+        alert("Configurações de fatura guardadas!");
+      }
+
+      function carregarConfigFatura() {
+        const c = JSON.parse(localStorage.getItem("configFatura") || "{}");
+        if (c.tamanho) document.getElementById("tamanhoFatura").value = c.tamanho;
+        if (c.margem)  document.getElementById("margemFatura").value  = c.margem;
+      }
+
+      /* ── Logo da empresa ─────────────────────────────────────────── */
+      function carregarLogo(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          abrirModalComSenha("confirmarLogo", ev.target.result);
+        };
+        reader.readAsDataURL(file);
+      }
+
+      function confirmarLogo(url) {
+        if (!url) return;
+        document.getElementById("logoPreview").innerHTML = '<img src="' + url + '" alt="Logo">';
+        const ml = document.getElementById("menuLogo");
+        if (ml) ml.innerHTML = '<img src="' + url + '" alt="Logo" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;">';
+        localStorage.setItem("empresaLogo", url);
+      }
+
+      function removerLogo() {
+        document.getElementById("logoPreview").innerHTML = '<div class="upload-placeholder">Logo</div>';
+        const ml = document.getElementById("menuLogo");
+        if (ml) ml.innerHTML = "<span>M</span>";
+        localStorage.removeItem("empresaLogo");
+      }
+
+      /* ── Avatar do utilizador ────────────────────────────────────── */
+      function carregarAvatar(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          abrirModalComSenha("confirmarAvatar", ev.target.result);
+        };
+        reader.readAsDataURL(file);
+      }
+
+      function confirmarAvatar(url) {
+        if (!url) return;
+        // Pré-visualização no painel
+        document.getElementById("userAvatarPreview").innerHTML = '<img src="' + url + '" alt="Avatar">';
+        // Avatar na barra de topo
+        const av = document.getElementById("userAvatar");
+        av.style.backgroundImage    = "url(" + url + ")";
+        av.style.backgroundSize     = "cover";
+        av.style.backgroundPosition = "center";
+        av.innerText = "";
+        localStorage.setItem("userAvatar", url);
+      }
+
+      function removerAvatar() {
+        document.getElementById("userAvatarPreview").innerHTML = '<div class="upload-placeholder">Foto</div>';
+        localStorage.removeItem("userAvatar");
+        const av = document.getElementById("userAvatar");
+        av.style.backgroundImage    = "";
+        av.style.backgroundSize     = "";
+        av.style.backgroundPosition = "";
+        av.innerText = (document.getElementById("userNome").value || "U").substring(0, 2).toUpperCase();
+      }
+
+      /* ── Dados da empresa — API ──────────────────────────────────── */
+      async function carregarDadosEmpresa() {
+        try {
+          const res = await fetch("api/empresa.php");
+          const e   = await res.json();
+          if (e.ok) {
+            document.getElementById("empresaNome").value     = e.nome     || "";
+            document.getElementById("empresaEmail").value    = e.email    || "";
+            document.getElementById("empresaTelefone").value = e.telefone || "";
+            document.getElementById("empresaNif").value      = e.nif      || "";
+            document.getElementById("empresaEndereco").value = e.endereco || "";
+            if (e.logotipo) {
+              document.getElementById("logoPreview").innerHTML = `<img src="${e.logotipo}" alt="Logo">`;
+              localStorage.setItem("empresaLogo", e.logotipo);
+            }
+          }
+        } catch (_) {}
+        // moeda / imposto / rodapé em localStorage (não estão na tabela de empresa)
+        const cfg = JSON.parse(localStorage.getItem("configEmpresa") || "{}");
+        document.getElementById("empresaMoeda").value   = cfg.moeda   || "KZ";
+        document.getElementById("empresaImposto").value = cfg.imposto || "14";
+        document.getElementById("empresaRodape").value  = cfg.rodape  || "";
+      }
+
+      async function salvarEmpresa() {
+        const logo = localStorage.getItem("empresaLogo") || null;
+        const dados = {
+          nome:      document.getElementById("empresaNome").value.trim(),
+          email:     document.getElementById("empresaEmail").value.trim(),
+          telefone:  document.getElementById("empresaTelefone").value.trim(),
+          nif:       document.getElementById("empresaNif").value.trim(),
+          endereco:  document.getElementById("empresaEndereco").value.trim(),
+          logotipo:  logo
+        };
+        // campos locais
+        localStorage.setItem("configEmpresa", JSON.stringify({
+          moeda:   document.getElementById("empresaMoeda").value,
+          imposto: document.getElementById("empresaImposto").value,
+          rodape:  document.getElementById("empresaRodape").value
+        }));
+        try {
+          const res  = await fetch("api/empresa_salvar.php", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(dados)
+          });
+          const data = await res.json();
+          if (data.ok) alert("Dados da empresa guardados!");
+          else alert(data.erro || "Erro ao guardar.");
+        } catch (_) {
+          alert("Erro de ligação.");
+        }
+      }
+
+      /* ── Perfil do utilizador — API ──────────────────────────────── */
+      function carregarUsuarioLogado() {
+        const u    = JSON.parse(localStorage.getItem("user_data") || "{}");
+        const nome = u.user || u.username || u.nome || "Utilizador";
+        document.getElementById("userNome").value  = nome;
+        document.getElementById("userEmail").value = u.email || "";
+        // Avatar na barra de topo
+        const av = document.getElementById("userAvatar");
+        if (av) {
+          const avatarSalvo = localStorage.getItem("userAvatar");
+          if (avatarSalvo) {
+            av.style.backgroundImage    = "url(" + avatarSalvo + ")";
+            av.style.backgroundSize     = "cover";
+            av.style.backgroundPosition = "center";
+            av.innerText = "";
+          } else {
+            av.innerText = nome.substring(0, 2).toUpperCase();
+          }
+        }
+      }
+
+      async function atualizarPerfil() {
+        const nome  = document.getElementById("userNome").value.trim();
+        const email = document.getElementById("userEmail").value.trim();
+        if (!nome) return alert("O nome não pode estar vazio!");
+        if (email && !email.includes("@")) return alert("Email inválido!");
+        try {
+          const res  = await fetch("api/atualizar_perfil.php", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ nome, email })
+          });
+          const data = await res.json();
+          if (data.ok) {
+            // Actualizar localStorage com o novo username e email
+            const u = JSON.parse(localStorage.getItem("user_data") || "{}");
+            u.user     = nome;
+            u.username = nome;
+            u.nome     = nome;
+            u.email    = email;
+            localStorage.setItem("user_data", JSON.stringify(u));
+            // Actualizar nome visível na barra de topo
+            const elNome = document.getElementById("displayUserName");
+            if (elNome) elNome.innerText = nome;
+            // Actualizar iniciais se não houver avatar
+            const av = document.getElementById("userAvatar");
+            if (av && !localStorage.getItem("userAvatar")) {
+              av.innerText = nome.substring(0, 2).toUpperCase();
+            }
+            alert("Perfil atualizado!");
+          } else {
+            alert(data.erro || "Erro ao atualizar.");
+          }
+        } catch (_) {
+          alert("Erro de ligação.");
+        }
+      }
+
+      /* ── Alterar senha — API (requer senha atual via modal) ──────── */
+      async function alterarSenha() {
+        const nova    = document.getElementById("novaSenha").value;
+        const confirmar = document.getElementById("confirmSenha").value;
+        if (!nova || nova.length < 6) return alert("Mínimo 6 caracteres!");
+        if (nova !== confirmar) return alert("As senhas não coincidem!");
+        try {
+          const res  = await fetch("api/alterar_senha.php", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ novaSenha: nova })
+          });
+          const data = await res.json();
+          if (data.ok) {
+            alert("Senha alterada com sucesso!");
+            document.getElementById("novaSenha").value    = "";
+            document.getElementById("confirmSenha").value = "";
+          } else {
+            alert(data.erro || "Erro ao alterar a senha.");
+          }
+        } catch (_) {
+          alert("Erro de ligação.");
+        }
+      }
+
+      /* ── Reset do sistema — API (requer senha atual via modal) ──── */
+      async function confirmarReset() {
+        if (!confirm("Apagar todos os dados? Esta acção é irreversível!")) return;
+        try {
+          const res  = await fetch("api/resetar_sistema.php", { method: "POST" });
+          const data = await res.json();
+          if (data.ok) {
+            localStorage.clear();
+            alert("Sistema resetado! Será redirecionado para o login.");
+            window.location.href = "Login.htm";
+          } else {
+            alert(data.erro || "Erro ao resetar.");
+          }
+        } catch (_) {
+          alert("Erro de ligação.");
+        }
+      }
+
+      /* ── Backup completo (banco + localStorage) ─────────────────── */
+      async function exportarBackup() {
+        try {
+          const res    = await fetch("api/backup_export.php");
+          const data   = await res.json();
+          if (!data.ok) return alert("Erro ao gerar backup: " + (data.erro || ""));
+
+          // Juntar dados do banco com configurações do localStorage
+          const ficheiro = {
+            versao:       data.backup.versao,
+            gerado_em:    data.backup.gerado_em,
+            // Dados do banco
+            produtos:        data.backup.produtos,
+            vendas:          data.backup.vendas,
+            venda_itens:     data.backup.venda_itens,
+            empresas:        data.backup.empresas,
+            contador_fatura: data.backup.contador_fatura,
+            // Configurações locais
+            configFatura:  localStorage.getItem("configFatura"),
+            configEmpresa: localStorage.getItem("configEmpresa"),
+            corPrincipal:  localStorage.getItem("corPrincipal"),
+            temaSistema:   localStorage.getItem("temaSistema"),
+            userAvatar:    localStorage.getItem("userAvatar")
+          };
+
+          const blob = new Blob([JSON.stringify(ficheiro, null, 2)], { type: "application/json" });
+          const a    = document.createElement("a");
+          a.download = "backup_makanda_" + new Date().toISOString().split("T")[0] + ".json";
+          a.href     = URL.createObjectURL(blob);
+          a.click();
+          URL.revokeObjectURL(a.href);
+          const el = document.getElementById("ultimoBackup");
+          if (el) el.value = new Date().toLocaleString();
+          alert("Backup completo exportado!");
+        } catch (_) {
+          alert("Erro de ligação ao exportar backup.");
+        }
+      }
+
+      function importarBackup() {
+        const input   = document.createElement("input");
+        input.type    = "file";
+        input.accept  = "application/json";
+        input.onchange = function (e) {
+          const file = e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = async function (ev) {
+            try {
+              const d = JSON.parse(ev.target.result);
+
+              if (!d.versao || d.versao !== "2.0") {
+                return alert("Ficheiro de backup antigo ou inválido.\nUsa um backup exportado com esta versão do sistema.");
+              }
+
+              if (!confirm("Isto vai substituir todos os produtos, vendas e dados da empresa. Continuar?")) return;
+
+              // Restaurar banco via API
+              const res  = await fetch("api/backup_import.php", {
+                method:  "POST",
+                headers: { "Content-Type": "application/json" },
+                body:    JSON.stringify({ backup: d })
+              });
+              const data = await res.json();
+              if (!data.ok) return alert("Erro ao restaurar banco: " + (data.erro || ""));
+
+              // Restaurar configurações locais
+              ["configFatura","configEmpresa","corPrincipal","temaSistema","userAvatar"].forEach(function(k) {
+                if (d[k]) localStorage.setItem(k, d[k]);
+              });
+
+              alert("Backup restaurado com sucesso!");
+              location.reload();
+            } catch (_) {
+              alert("Ficheiro inválido ou erro ao importar.");
+            }
+          };
+          reader.readAsText(file);
+        };
+        input.click();
+      }
+
+      /* ── Logout ─────────────────────────────────────────────────── */
+      function logout() {
+        if (typeof authGuard !== "undefined" && authGuard.logout) {
+          authGuard.logout();
+        } else if (confirm("Sair do sistema?")) {
+          localStorage.removeItem("user_data");
+          window.location.href = "Login.htm";
+        }
+      }
+
+      /* ── Inicialização ───────────────────────────────────────────── */
+      function carregarConfiguracoes() {
+        const corSalva = localStorage.getItem("corPrincipal");
+        if (corSalva) {
+          document.documentElement.style.setProperty("--primary-color", corSalva);
+          document.documentElement.style.setProperty("--primary-hover", corSalva);
+          document.getElementById("corHex").value = corSalva;
+          // Mark matching palette swatch as selected
+          document.querySelectorAll(".color-option").forEach(function (o) {
+            if (o.dataset.color === corSalva) o.classList.add("selected");
+          });
+        }
+        const temaSalvo = localStorage.getItem("temaSistema");
+        if (temaSalvo) {
+          document.getElementById("temaModo").value = temaSalvo;
+          if (temaSalvo === "dark") document.body.classList.add("dark-mode");
+        }
+        carregarConfigFatura();
+        // Avatar preview no painel de utilizador
+        const avatarUrl = localStorage.getItem("userAvatar");
+        if (avatarUrl) {
+          document.getElementById("userAvatarPreview").innerHTML =
+            '<img src="' + avatarUrl + '" alt="Avatar">';
+        }
+      }
+
+      document.addEventListener("DOMContentLoaded", function () {
+        loadMenuState();
+        carregarUsuarioLogado();
+        carregarDadosEmpresa();
+        carregarConfiguracoes();
+      });
+    </script>
+  </body>
+</html>
